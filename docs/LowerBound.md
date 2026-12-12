@@ -18,6 +18,12 @@ The numerical cutoffs differ from the PDF. For example, the formal proof only us
 
 A separate approximation argument is needed for arbitrary finite-perimeter cells. See page 5 of the [proposed proof](Four-Equal-Areas.pdf).
 
+## Constructing the components
+
+[Polygons.lean](../FourEqualAreas/Polygons.lean) describes a polygonal partition by labels on a finite arrangement of lines. [Faces.lean](../FourEqualAreas/Faces.lean) expresses each color as a finite union of convex sets up to null sets. Take the interiors of those sets, form their union, then take the interior of its closure. This fills cracks along artificial line cuts. The difference has area zero because it lies in finitely many convex frontiers.
+
+[Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The geometric input now receives this decomposition. It must still supply the paths, contact and perimeter data.
+
 ## The outside edges
 
 [Outside.lean](../FourEqualAreas/Outside.lean) proves that the four exterior sides contribute at least four in addition to the relative perimeters, without a trace theorem. Choose any four compactly supported test fields in the open square. Their combined supports have positive distance from the boundary. [OuterFlux.lean](../FourEqualAreas/OuterFlux.lean) constructs a field of norm at most one supported away from those fields with flux at least $4-16d$ through the square for arbitrarily small $d>0$. Adding it to each of the four interior fields preserves the norm restriction. The outside-field terms sum to the integral over the square because the cells form a partition almost everywhere. Letting $d$ shrink and taking the four suprema gives the claimed inequality, even for infinite perimeters.
@@ -40,4 +46,4 @@ For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply
 
 ## Open propositions
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements for each polygonal partition with clean corners, including the relationship to De Giorgi perimeter. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, including the relationship to relative De Giorgi perimeter. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.

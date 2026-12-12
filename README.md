@@ -28,6 +28,8 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [Crossing.lean](FourEqualAreas/Crossing.lean) proves any two continuous paths joining opposite corners must meet. A [grid proof](FourEqualAreas/Miranda.lean) of the two-dimensional intermediate value theorem gives the crossing. [OppositeContacts.lean](FourEqualAreas/OppositeContacts.lean) and [Separation.lean](FourEqualAreas/Separation.lean) apply it to connected regions with specified contacts.
 
+[Division.lean](FourEqualAreas/Division.lean) constructs finitely many open, path-connected components for each color of every polygonal partition. It verifies their areas, disjointness and coverage up to null sets, then selects a largest component of each color.
+
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 
 ## Check the Lean development

@@ -1,3 +1,4 @@
+import FourEqualAreas.Division
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
@@ -12,62 +13,37 @@ open scoped ENNReal
 
 namespace FourEqualAreas
 
-/-- A finite arrangement of lines. Signs may be assigned arbitrarily on
-the lines themselves, since agreement with the cells is only almost everywhere. -/
-def polygonal (A : Cells) : Prop :=
-  ∃ (n : ℕ) (a b d : Fin n → ℝ) (label : (Fin n → Prop) → Fin 4),
-    ∀ i, A i =ᵐ[volume] {z : Plane | z ∈ square ∧
-      label (fun j => a j * z 0 + b j * z 1 ≤ d j) = i}
-
-/-- No interior interface ends at a corner. -/
-def cleanCorners (A : Cells) : Prop :=
-  ∀ z : Plane, (∀ i, z i = 0 ∨ z i = 1) →
-    ∃ (i : Fin 4) (δ : ℝ), 0 < δ ∧ volume ((square ∩ Metric.ball z δ) \ A i) = 0
-
-structure PolygonPartition (A : Cells) : Prop where
-  admissible : Admissible A
-  finite : polygonal A
-  corners : cleanCorners A
-
-/-- Open step 1. Density with exact areas and control of the whole-plane cost. -/
-def PolygonalDensity : Prop :=
-  ∀ A : Cells, Admissible A → total A ≠ ∞ → ∀ ε : ℝ, 0 < ε →
-    ∃ P : Cells, PolygonPartition P ∧ total P ≤ ENNReal.ofReal ((total A).toReal + ε)
-
-/-- The starting components and measured lengths must belong to this partition.
-Matching the interior perimeters includes additivity over these components. -/
-structure Realization (A : Cells) where
-  data : Lower.PathData
-  part : ∀ i, Fin (data.C i).n → Set Plane
-  measurable : ∀ i j, MeasurableSet (part i j)
-  size : ∀ i j, volume (part i j) = ENNReal.ofReal ((data.C i).size j)
-  cover : ∀ i, (⋃ j, part i j) =ᵐ[volume] A i
-  disjoint : ∀ i j k, j ≠ k → volume (part i j ∩ part i k) = 0
-  lengths : ∀ i j, relative (part i j) = ENNReal.ofReal (data.components.perim i j)
+/-- The open components and all their areas have already been constructed.
+The remaining task is to build paths and measure the interior edges for
+those components. -/
+structure Realization (A : Cells) (D : ∀ i, Division (A i)) where
+  data : Lower.PathData (fun i => (D i).color)
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
-  additive : ∀ i, (∑ j, relative (part i j)) = relative (A i)
+  lengths : ∀ i j, ENNReal.ofReal (data.components.perim i j) ≤ relative ((D i).part j)
+  additive : ∀ i, (∑ j, relative ((D i).part j)) ≤ relative (A i)
 
-/-- Open step 2. Construct the finite measurements and paths for each polygonal partition. -/
+/-- Open step 2. Realize the finite geometric measurements on the components. -/
 def PolygonalGeometry : Prop :=
-  ∀ A : Cells, PolygonPartition A →
-    Nonempty (Realization A)
+  ∀ A : Cells, PolygonPartition A → ∀ D : (∀ i, Division (A i)), Nonempty (Realization A D)
 
-theorem Realization.relative_bound {A : Cells} (R : Realization A) :
+theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
+    (R : Realization A D) :
     ENNReal.ofReal (target - 4) ≤ relativeSum A := by
   have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
   rw [R.budget] at he
-  have hn (i : Fin 4) (j : Fin (R.data.C i).n) : 0 ≤ R.data.components.perim i j :=
+  have hn (i : Fin 4) (j : Fin (D i).color.n) : 0 ≤ R.data.components.perim i j :=
     (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans (R.data.components.piece i j)
   refine (ENNReal.ofReal_le_ofReal he).trans ?_
   rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => hn i j))]
   apply Finset.sum_le_sum
   intro i _
-  rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => hn i j), ← R.additive i]
-  exact le_of_eq (Finset.sum_congr rfl fun j _ => (R.lengths i j).symm)
+  rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => hn i j)]
+  exact (Finset.sum_le_sum fun j _ => R.lengths i j).trans (R.additive i)
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
-  obtain ⟨R⟩ := hg A ha
+  obtain ⟨D⟩ := ha.divisions
+  obtain ⟨R⟩ := hg A ha D
   have hb := outer_boundary ha.admissible
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
   have h := add_le_add_right R.relative_bound (4 : ℝ≥0∞)

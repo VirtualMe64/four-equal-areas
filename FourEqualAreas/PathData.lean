@@ -25,9 +25,8 @@ theorem Corners.exists_opposite {C : Idx → Color} {N : Network} (T : Corners C
   · obtain ⟨O,_⟩ := T.missing 1 h
     exact ⟨O⟩
 
-structure PathData where
+structure PathData (C : Idx → Color) where
   B : ℝ
-  C : Idx → Color
   D : Contacts
   N : Network
   components : ComponentCuts C D B
@@ -48,9 +47,11 @@ structure PathData where
 
 namespace PathData
 
-def measurements (F : PathData) : FiniteData where
+variable {C : Idx → Color}
+
+def measurements (F : PathData C) : FiniteData where
   B := F.B
-  C := F.C
+  C := C
   D := F.D
   N := F.N
   component_iso := F.components.component_iso
@@ -66,13 +67,13 @@ def measurements (F : PathData) : FiniteData where
     arcs := F.arcs
     corners := F.corners
     count := F.count
-    interior := fun i hi => (F.interior i hi).elim fun S => S.plane (F.C i).a_nonneg
+    interior := fun i hi => (F.interior i hi).elim fun S => S.plane (C i).a_nonneg
     crosscut := fun i hi => (F.repeated i hi).elim fun T => T.separates
-    side := fun i hi hj => (F.side i hi hj).elim fun S => S.half_plane (F.C i).a_nonneg
+    side := fun i hi hj => (F.side i hi hj).elim fun S => S.half_plane (C i).a_nonneg
     spanning := fun i hi hj => (F.spanning i hi hj).one_le }
   opposite := fun ha hc => (F.placement ha hc).elim fun T => T.exists_opposite
 
-theorem lower_bound (F : PathData) : target ≤ 4 + F.B :=
+theorem lower_bound (F : PathData C) : target ≤ 4 + F.B :=
   finite_lower_bound F.measurements
 
 end PathData
