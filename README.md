@@ -18,7 +18,7 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 [The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. This replaces the mixed-area argument for that step of the draft.
 
-The missing steps include extracting the required paths from a general partition, treating the other possible ways cells can meet, and passing from polygons to finite-perimeter sets.
+[`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines this estimate with a conditional argument for disconnected components and all boundary cases. It takes a `FiniteData` record as input. [The proof map](docs/LowerBound.md) lists the remaining geometric obligations. No theorem constructs this record from an arbitrary admissible partition.
 
 ## Check the Lean development
 
