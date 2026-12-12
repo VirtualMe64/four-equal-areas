@@ -16,6 +16,7 @@ open FourEqualAreas
 #print axioms Lower.Alternating.separates
 #print axioms Lower.PathData.lower_bound
 #print axioms PolygonPartition.divisions
+#print axioms Division.finite_contacts
 #print axioms conjecture_of_geometry
 
 -- The geometric inputs are arguments to this theorem.

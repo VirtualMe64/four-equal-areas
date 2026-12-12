@@ -24,6 +24,8 @@ A separate approximation argument is needed for arbitrary finite-perimeter cells
 
 [Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The geometric input now receives this decomposition. It must still supply the paths, contact and perimeter data.
 
+[Junctions.lean](../FourEqualAreas/Junctions.lean) shows that distinct components of the same color can only have finitely many common closure points inside the square. Away from intersections of nonparallel lines, both open half-balls have constant labels. The regular open representative is locally convex there, which rules out a common contact of two different components.
+
 ## The outside edges
 
 [Outside.lean](../FourEqualAreas/Outside.lean) proves that the four exterior sides contribute at least four in addition to the relative perimeters, without a trace theorem. Choose any four compactly supported test fields in the open square. Their combined supports have positive distance from the boundary. [OuterFlux.lean](../FourEqualAreas/OuterFlux.lean) constructs a field of norm at most one supported away from those fields with flux at least $4-16d$ through the square for arbitrarily small $d>0$. Adding it to each of the four interior fields preserves the norm restriction. The outside-field terms sum to the integral over the square because the cells form a partition almost everywhere. Letting $d$ shrink and taking the four suprema gives the claimed inequality, even for infinite perimeters.

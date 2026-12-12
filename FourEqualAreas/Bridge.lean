@@ -1,3 +1,4 @@
+import FourEqualAreas.Junctions
 import FourEqualAreas.Division
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
