@@ -18,9 +18,13 @@ open FourEqualAreas
 #print axioms PolygonPartition.divisions
 #print axioms Division.finite_contacts
 #print axioms Division.relative_additive
+#print axioms EdgeBox.sum_le_relative
+#print axioms StraightEdge.sum_le_relative
+#print axioms EdgeLength.le_relative
 #print axioms conjecture_of_geometry
 
 -- The geometric inputs are arguments to this theorem.
 #check conjecture_of_geometry
 #print PolygonalDensity
 #print PolygonalGeometry
+#print Realization

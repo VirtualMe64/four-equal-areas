@@ -30,6 +30,8 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [Division.lean](FourEqualAreas/Division.lean) constructs finitely many open, path-connected components for each color of every polygonal partition. It verifies their areas, disjointness and coverage up to null sets, then selects a largest component of each color.
 
+[Additivity.lean](FourEqualAreas/Additivity.lean) proves relative perimeter adds across these components. [StraightEdge.lean](FourEqualAreas/StraightEdge.lean) proves that any finite collection of disjoint open segments locally bounding a component inside the square contributes at least its total length to relative perimeter. Endpoints may touch.
+
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 
 ## Check the Lean development

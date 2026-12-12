@@ -1,3 +1,4 @@
+import FourEqualAreas.StraightEdge
 import FourEqualAreas.Additivity
 import FourEqualAreas.Division
 import FourEqualAreas.PathData
@@ -20,7 +21,7 @@ those components. -/
 structure Realization (A : Cells) (D : ∀ i, Division (A i)) where
   data : Lower.PathData (fun i => (D i).color)
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
-  lengths : ∀ i j, ENNReal.ofReal (data.components.perim i j) ≤ relative ((D i).part j)
+  edges : ∀ i j, EdgeLength ((D i).part j) (data.components.perim i j)
 
 /-- Open step 2. Realize the finite geometric measurements on the components. -/
 def PolygonalGeometry : Prop :=
@@ -38,7 +39,8 @@ theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
   apply Finset.sum_le_sum
   intro i _
   rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => hn i j)]
-  exact (Finset.sum_le_sum fun j _ => R.lengths i j).trans ((D i).relative_additive hp).le
+  exact (Finset.sum_le_sum fun j _ => (R.edges i j).le_relative ((D i).contained j)).trans
+    ((D i).relative_additive hp).le
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by

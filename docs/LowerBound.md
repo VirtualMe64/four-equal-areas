@@ -28,6 +28,18 @@ A separate approximation argument is needed for arbitrary finite-perimeter cells
 
 [Additivity.lean](../FourEqualAreas/Additivity.lean) proves exact additivity of the relative perimeter for this decomposition. The key issue is that closures of two pieces can meet. [MaskCost.lean](../FourEqualAreas/MaskCost.lean) bounds the error in cutting a fixed test field off around a point by a constant times the cutoff radius. [Avoid.lean](../FourEqualAreas/Avoid.lean) applies this to finitely many contacts. Once the fields vanish nearby, [Blend.lean](../FourEqualAreas/Blend.lean) uses a smooth interpolation to combine the fields without increasing their norm. The supremum over fields therefore recovers the sum of the component perimeters.
 
+## Measuring straight interior edges
+
+[StraightEdge.lean](../FourEqualAreas/StraightEdge.lean) proves that if $E\subseteq Q$ and $L_1,\ldots,L_n$ are disjoint open segments inside $Q^\circ$ along which $E$ locally agrees with one open half-plane, then
+
+$$\sum_j |L_j| \le P(E;Q^\circ).$$
+
+This theorem allows shared endpoints and has no assumption on the rest of the boundary. To prove it, remove a short piece at each end. The remaining compact segments admit disjoint open neighborhoods. Compactness gives a thin rectangle inside each neighborhood where the set agrees with the half-plane.
+
+[EdgeField.lean](../FourEqualAreas/EdgeField.lean) constructs a field of norm at most one pointing along the outward normal in each rectangle. In coordinates with $E$ below the horizontal axis, its divergence is $u(x)v'(y)$ for two smooth cutoff functions. The vertical integral is one. The horizontal integral is at least the length of the shortened edge because $u$ is one there. [EdgeCost.lean](../FourEqualAreas/EdgeCost.lean) adds these fields and compares their flux with the supremum defining relative perimeter. Taking the limit as the trim goes to zero recovers the full length.
+
+The input `Realization.edges` in [Bridge.lean](../FourEqualAreas/Bridge.lean) now asks for such segments covering the lengths used in the path calculations. It remains to construct those segments and coordinate them with the contact and path data of every polygonal partition.
+
 ## The outside edges
 
 [Outside.lean](../FourEqualAreas/Outside.lean) proves that the four exterior sides contribute at least four in addition to the relative perimeters, without a trace theorem. Choose any four compactly supported test fields in the open square. Their combined supports have positive distance from the boundary. [OuterFlux.lean](../FourEqualAreas/OuterFlux.lean) constructs a field of norm at most one supported away from those fields with flux at least $4-16d$ through the square for arbitrarily small $d>0$. Adding it to each of the four interior fields preserves the norm restriction. The outside-field terms sum to the integral over the square because the cells form a partition almost everywhere. Letting $d$ shrink and taking the four suprema gives the claimed inequality, even for infinite perimeters.
@@ -50,4 +62,4 @@ For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply
 
 ## Open propositions
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, including the relationship to relative De Giorgi perimeter. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, including straight boundary segments accounting for the component lengths. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
