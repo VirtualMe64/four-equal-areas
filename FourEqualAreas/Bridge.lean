@@ -1,4 +1,4 @@
-import FourEqualAreas.Junctions
+import FourEqualAreas.Additivity
 import FourEqualAreas.Division
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
@@ -21,14 +21,13 @@ structure Realization (A : Cells) (D : ∀ i, Division (A i)) where
   data : Lower.PathData (fun i => (D i).color)
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
   lengths : ∀ i j, ENNReal.ofReal (data.components.perim i j) ≤ relative ((D i).part j)
-  additive : ∀ i, (∑ j, relative ((D i).part j)) ≤ relative (A i)
 
 /-- Open step 2. Realize the finite geometric measurements on the components. -/
 def PolygonalGeometry : Prop :=
   ∀ A : Cells, PolygonPartition A → ∀ D : (∀ i, Division (A i)), Nonempty (Realization A D)
 
 theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
-    (R : Realization A D) :
+    (R : Realization A D) (hp : polygonal A) :
     ENNReal.ofReal (target - 4) ≤ relativeSum A := by
   have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
   rw [R.budget] at he
@@ -39,7 +38,7 @@ theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
   apply Finset.sum_le_sum
   intro i _
   rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => hn i j)]
-  exact (Finset.sum_le_sum fun j _ => R.lengths i j).trans (R.additive i)
+  exact (Finset.sum_le_sum fun j _ => R.lengths i j).trans ((D i).relative_additive hp).le
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
@@ -47,7 +46,7 @@ theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartit
   obtain ⟨R⟩ := hg A ha D
   have hb := outer_boundary ha.admissible
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
-  have h := add_le_add_right R.relative_bound (4 : ℝ≥0∞)
+  have h := add_le_add_right (R.relative_bound ha.finite) (4 : ℝ≥0∞)
   have he : ENNReal.ofReal (target - 4) + 4 = ENNReal.ofReal target := by
     have hu := ENNReal.ofReal_add hp (show (0:ℝ) ≤ 4 by norm_num)
     simpa using hu.symm
