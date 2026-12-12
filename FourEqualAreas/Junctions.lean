@@ -42,10 +42,10 @@ theorem strict_above {S : Set Plane} {L : Line} (hp : L.proper) (ho : IsOpen S)
   rw [interior_Ici] at hi
   exact fun x hx => hi ⟨x,hx,rfl⟩
 
-theorem local_convex {U B : Set Plane} {L : Line} (hp : L.proper)
-    (hu : IsOpen U) (hr : interior (closure U) = U) (ho : IsOpen B) (hb : Convex ℝ B)
+theorem local_shape {U B : Set Plane} {L : Line} (hp : L.proper)
+    (hu : IsOpen U) (hr : interior (closure U) = U) (ho : IsOpen B)
     (hl : uniform (B ∩ below L) U) (hh : uniform (B ∩ above L) U) :
-    Convex ℝ (B ∩ U) := by
+    B ∩ U = B ∨ B ∩ U = B ∩ below L ∨ B ∩ U = B ∩ above L ∨ B ∩ U = ∅ := by
   rcases hl with hl | hl <;> rcases hh with hh | hh
   · have hs : B ⊆ closure U := by
       intro x hx
@@ -56,25 +56,32 @@ theorem local_convex {U B : Set Plane} {L : Line} (hp : L.proper)
       exact hn (subset_closure (hl ⟨hx,h ⟨hx,hn⟩⟩))
     have he := interior_maximal hs ho
     rw [hr] at he
-    rwa [inter_eq_self_of_subset_left he]
+    exact Or.inl (inter_eq_self_of_subset_left he)
   · have hs : B ∩ U ⊆ below L := strict_below hp (ho.inter hu)
       fun _ hz => le_of_not_gt fun h' => disjoint_left.mp hh ⟨hz.1,h'⟩ hz.2
     have he : B ∩ U = B ∩ below L :=
       Subset.antisymm (subset_inter inter_subset_left hs) (subset_inter inter_subset_left hl)
-    rw [he]
-    exact hb.inter (convex_halfSpace_lt L.linear _)
+    exact Or.inr (Or.inl he)
   · have hs : B ∩ U ⊆ above L := strict_above hp (ho.inter hu)
       fun _ hz => le_of_not_gt fun h' => disjoint_left.mp hl ⟨hz.1,h'⟩ hz.2
     have he : B ∩ U = B ∩ above L :=
       Subset.antisymm (subset_inter inter_subset_left hs) (subset_inter inter_subset_left hh)
-    rw [he]
-    exact hb.inter (convex_halfSpace_gt L.linear _)
+    exact Or.inr (Or.inr (Or.inl he))
   · have hs : B ∩ U ⊆ below L := strict_below hp (ho.inter hu)
       fun _ hz => le_of_not_gt fun h' => disjoint_left.mp hh ⟨hz.1,h'⟩ hz.2
     have he : B ∩ U = ∅ :=
       eq_empty_of_forall_notMem fun _ h => disjoint_left.mp hl ⟨h.1,hs h⟩ h.2
-    rw [he]
-    exact convex_empty
+    exact Or.inr (Or.inr (Or.inr he))
+
+theorem local_convex {U B : Set Plane} {L : Line} (hp : L.proper)
+    (hu : IsOpen U) (hr : interior (closure U) = U) (ho : IsOpen B) (hb : Convex ℝ B)
+    (hl : uniform (B ∩ below L) U) (hh : uniform (B ∩ above L) U) :
+    Convex ℝ (B ∩ U) := by
+  rcases local_shape hp hu hr ho hl hh with he | he | he | he <;> rw [he]
+  · exact hb
+  · exact hb.inter (convex_halfSpace_lt L.linear _)
+  · exact hb.inter (convex_halfSpace_gt L.linear _)
+  · exact convex_empty
 
 end Arrangement
 

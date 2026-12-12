@@ -1,6 +1,4 @@
-import FourEqualAreas.StraightEdge
-import FourEqualAreas.Additivity
-import FourEqualAreas.Division
+import FourEqualAreas.EdgeMesh
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
@@ -15,37 +13,31 @@ open scoped ENNReal
 
 namespace FourEqualAreas
 
-/-- The open components and all their areas have already been constructed.
-The remaining task is to build paths and measure the interior edges for
-those components. -/
-structure Realization (A : Cells) (D : ∀ i, Division (A i)) where
+/-- Both the component areas and the finite lists of straight boundary
+segments are supplied. Construct the contact and path data for those lengths. -/
+structure Realization {A : Cells} {D : ∀ i, Division (A i)} (M : EdgeMesh D) where
   data : Lower.PathData (fun i => (D i).color)
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
-  edges : ∀ i j, EdgeLength ((D i).part j) (data.components.perim i j)
+  lengths : ∀ i j, data.components.perim i j = (M.lists i j).length
 
-/-- Open step 2. Realize the finite geometric measurements on the components. -/
+/-- Open step 2. Build the contact, merging and path data on a polygonal mesh. -/
 def PolygonalGeometry : Prop :=
-  ∀ A : Cells, PolygonPartition A → ∀ D : (∀ i, Division (A i)), Nonempty (Realization A D)
+  ∀ A : Cells, PolygonPartition A → ∀ (D : ∀ i, Division (A i)) (M : EdgeMesh D),
+    Nonempty (Realization M)
 
 theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
-    (R : Realization A D) (hp : polygonal A) :
+    {M : EdgeMesh D} (R : Realization M) (hp : polygonal A) :
     ENNReal.ofReal (target - 4) ≤ relativeSum A := by
   have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
   rw [R.budget] at he
-  have hn (i : Fin 4) (j : Fin (D i).color.n) : 0 ≤ R.data.components.perim i j :=
-    (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)).trans (R.data.components.piece i j)
-  refine (ENNReal.ofReal_le_ofReal he).trans ?_
-  rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => Finset.sum_nonneg (fun j _ => hn i j))]
-  apply Finset.sum_le_sum
-  intro i _
-  rw [ENNReal.ofReal_sum_of_nonneg (fun j _ => hn i j)]
-  exact (Finset.sum_le_sum fun j _ => (R.edges i j).le_relative ((D i).contained j)).trans
-    ((D i).relative_additive hp).le
+  simp_rw [R.lengths] at he
+  exact (ENNReal.ofReal_le_ofReal he).trans (M.le_relativeSum hp)
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
   obtain ⟨D⟩ := ha.divisions
-  obtain ⟨R⟩ := hg A ha D
+  obtain ⟨M⟩ := ha.finite.mesh D
+  obtain ⟨R⟩ := hg A ha D M
   have hb := outer_boundary ha.admissible
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
   have h := add_le_add_right (R.relative_bound ha.finite) (4 : ℝ≥0∞)

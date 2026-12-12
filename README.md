@@ -32,6 +32,8 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [Additivity.lean](FourEqualAreas/Additivity.lean) proves relative perimeter adds across these components. [StraightEdge.lean](FourEqualAreas/StraightEdge.lean) proves that any finite collection of disjoint open segments locally bounding a component inside the square contributes at least its total length to relative perimeter. Endpoints may touch.
 
+[EdgeMesh.lean](FourEqualAreas/EdgeMesh.lean) constructs the finite edge lists for every polygonal partition. They cover each component's interior boundary up to finitely many points. The remaining argument needs to relate contacts, merging and boundary paths to these measured lengths.
+
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 
 ## Check the Lean development

@@ -22,7 +22,7 @@ A separate approximation argument is needed for arbitrary finite-perimeter cells
 
 [Polygons.lean](../FourEqualAreas/Polygons.lean) describes a polygonal partition by labels on a finite arrangement of lines. [Faces.lean](../FourEqualAreas/Faces.lean) expresses each color as a finite union of convex sets up to null sets. Take the interiors of those sets, form their union, then take the interior of its closure. This fills cracks along artificial line cuts. The difference has area zero because it lies in finitely many convex frontiers.
 
-[Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The geometric input now receives this decomposition. It must still supply the paths, contact and perimeter data.
+[Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The geometric input now receives this decomposition. The interior edges can also be constructed, as described below.
 
 [Junctions.lean](../FourEqualAreas/Junctions.lean) shows that distinct components of the same color can only have finitely many common closure points inside the square. Away from intersections of nonparallel lines, both open half-balls have constant labels. The regular open representative is locally convex there, which rules out a common contact of two different components.
 
@@ -38,7 +38,13 @@ This theorem allows shared endpoints and has no assumption on the rest of the bo
 
 [EdgeField.lean](../FourEqualAreas/EdgeField.lean) constructs a field of norm at most one pointing along the outward normal in each rectangle. In coordinates with $E$ below the horizontal axis, its divergence is $u(x)v'(y)$ for two smooth cutoff functions. The vertical integral is one. The horizontal integral is at least the length of the shortened edge because $u$ is one there. [EdgeCost.lean](../FourEqualAreas/EdgeCost.lean) adds these fields and compares their flux with the supremum defining relative perimeter. Taking the limit as the trim goes to zero recovers the full length.
 
-The input `Realization.edges` in [Bridge.lean](../FourEqualAreas/Bridge.lean) now asks for such segments covering the lengths used in the path calculations. It remains to construct those segments and coordinate them with the contact and path data of every polygonal partition.
+## Extracting the edges of every component
+
+[Strata.lean](../FourEqualAreas/Strata.lean) groups points by their signs relative to every line, with equality treated as a third sign. Away from the finitely many intersections of nonparallel lines, a boundary point lies on a single geometric line, even if several equations describe it. The strict signs and the open square give an open convex set. Intersecting that set with the line gives the entire sign class.
+
+[BoundarySides.lean](../FourEqualAreas/BoundarySides.lean) proves a component touching this class occupies precisely one side locally. Both sides occupied would put the point in the component's interior, and both sides empty would put it outside the closure. [LineSlice.lean](../FourEqualAreas/LineSlice.lean) rotates coordinates to describe the class as a straight open segment with the correct outward normal.
+
+[EdgeMesh.lean](../FourEqualAreas/EdgeMesh.lean) constructs finite lists of these segments for all components. The lists cover the interior frontiers up to finitely many points. Edge interiors from different lists are either identical or disjoint because they come from the same sign classes. Lean proves that the sum of all listed lengths is bounded by the sum of relative perimeters. [Bridge.lean](../FourEqualAreas/Bridge.lean) supplies these actual lists to the remaining geometric argument, which must build the contact and path data with those lengths.
 
 ## The outside edges
 
@@ -62,4 +68,4 @@ For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply
 
 ## Open propositions
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, including straight boundary segments accounting for the component lengths. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given their verified lists of straight edges. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.

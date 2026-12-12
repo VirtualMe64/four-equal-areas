@@ -21,6 +21,9 @@ open FourEqualAreas
 #print axioms EdgeBox.sum_le_relative
 #print axioms StraightEdge.sum_le_relative
 #print axioms EdgeLength.le_relative
+#print axioms Arrangement.boundary_stratum
+#print axioms polygonal.mesh
+#print axioms EdgeMesh.le_relativeSum
 #print axioms conjecture_of_geometry
 
 -- The geometric inputs are arguments to this theorem.
