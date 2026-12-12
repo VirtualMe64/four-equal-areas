@@ -1,8 +1,9 @@
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
+import FourEqualAreas.Outside
 
 /-! Two open geometric propositions. They separate the approximation issue
-from constructing finite planar data and accounting for the outer boundary.
+from constructing finite planar data. The outer boundary is proved separately.
 Neither proposition is declared as an axiom. -/
 
 noncomputable section
@@ -10,19 +11,6 @@ open Real Set MeasureTheory
 open scoped ENNReal
 
 namespace FourEqualAreas
-
-/-- Relative variation in the open square. -/
-def relative (E : Set Plane) : ℝ≥0∞ :=
-  ⨆ X : {X : Plane → Plane // TestField X ∧ tsupport X ⊆ interior square},
-    ENNReal.ofReal (∫ z in E, divergence X.val z)
-
-theorem relative_le (E : Set Plane) : relative E ≤ perimeter E := by
-  apply iSup_le
-  intro X
-  exact le_iSup (fun Y : {Y : Plane → Plane // TestField Y} =>
-    ENNReal.ofReal (∫ z in E, divergence Y.val z)) ⟨X.val, X.property.1⟩
-
-def relativeSum (A : Cells) : ℝ≥0∞ := ∑ i, relative (A i)
 
 /-- A finite arrangement of lines. Signs may be assigned arbitrarily on
 the lines themselves, since agreement with the cells is only almost everywhere. -/
@@ -59,10 +47,10 @@ structure Realization (A : Cells) where
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
   additive : ∀ i, (∑ j, relative (part i j)) = relative (A i)
 
-/-- Open step 2. Planar path extraction and outer boundary accounting. -/
+/-- Open step 2. Construct the finite measurements and paths for each polygonal partition. -/
 def PolygonalGeometry : Prop :=
   ∀ A : Cells, PolygonPartition A →
-    Nonempty (Realization A) ∧ 4 + relativeSum A ≤ total A
+    Nonempty (Realization A)
 
 theorem Realization.relative_bound {A : Cells} (R : Realization A) :
     ENNReal.ofReal (target - 4) ≤ relativeSum A := by
@@ -79,7 +67,8 @@ theorem Realization.relative_bound {A : Cells} (R : Realization A) :
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
-  obtain ⟨⟨R⟩, hb⟩ := hg A ha
+  obtain ⟨R⟩ := hg A ha
+  have hb := outer_boundary ha.admissible
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
   have h := add_le_add_right R.relative_bound (4 : ℝ≥0∞)
   have he : ENNReal.ofReal (target - 4) + 4 = ENNReal.ofReal target := by

@@ -16,7 +16,11 @@ Write $B$ for the sum of all interior perimeters before merging. The goal for th
 
 The numerical cutoffs differ from the PDF. For example, the formal proof only uses a lower bound of $0.342^2=0.116964$ on core area. This follows from a product inequality for finite sums. The subsequent bounds were checked with that weaker cutoff.
 
-A separate approximation argument is needed for arbitrary finite-perimeter cells, including accurate accounting of the outer boundary. See page 5 of the [proposed proof](Four-Equal-Areas.pdf).
+A separate approximation argument is needed for arbitrary finite-perimeter cells. See page 5 of the [proposed proof](Four-Equal-Areas.pdf).
+
+## The outside edges
+
+[Outside.lean](../FourEqualAreas/Outside.lean) proves that the four exterior sides contribute at least four in addition to the relative perimeters, without a trace theorem. Choose any four compactly supported test fields in the open square. Their combined supports have positive distance from the boundary. [OuterFlux.lean](../FourEqualAreas/OuterFlux.lean) constructs a field of norm at most one supported away from those fields with flux at least $4-16d$ through the square for arbitrarily small $d>0$. Adding it to each of the four interior fields preserves the norm restriction. The outside-field terms sum to the integral over the square because the cells form a partition almost everywhere. Letting $d$ shrink and taking the four suprema gives the claimed inequality, even for infinite perimeters.
 
 ## A path-based alternative
 
