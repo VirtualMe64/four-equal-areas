@@ -65,12 +65,17 @@ open FourEqualAreas
 #print axioms angular_integral
 #print axioms EdgeMesh.Pairing.envelope_integral
 #print axioms EdgeMesh.Pairing.support_le
-#print axioms Realization.data
-#print axioms conjecture_of_geometry
+#print axioms Corner.wing_integral
+#print axioms Corner.wing_area
+#print axioms Frame.Sector.sharp
+#print axioms EdgeMesh.Pairing.actual_opposite
+#print axioms EdgeMesh.Pairing.data
+#print axioms polygonal_bound
+#print axioms conjecture_of_density
 
--- The geometric inputs are arguments to this theorem.
+-- The general theorem still takes the approximation property as an argument.
 #check polygonal.measured_contacts
-#check conjecture_of_geometry
+#check conjecture_of_density
 #print PolygonalDensity
-#print PolygonalGeometry
-#print Realization
+#check polygonal_bound
+#print PolygonPartition

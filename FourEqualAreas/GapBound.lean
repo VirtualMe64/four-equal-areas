@@ -61,21 +61,20 @@ theorem gap_link (ha : Admissible A) {b : Bool} {a i d j : Idx}
   exact (ENNReal.ofReal_le_ofReal_iff (P.network.nonneg i j)).mp hu
 
 /-- The geometric certificates required at an opposite pair now refer
-only to its two corner paths and their maximum projections. -/
+to the sharp cost bounds and maximum projections. -/
 structure Caps (b : Bool) (a d : Idx) where
-  left : CornerPaths (D a).color.a (P.network.p a)
-  right : CornerPaths (D d).color.a (P.network.p d)
-  near : ∀ z ∈ square, a ∈ P.tags z → Diagonal.height b z ≤ Corner.reach left.P
-  far : ∀ z ∈ square, d ∈ P.tags z → √2 - Diagonal.height b z ≤ Corner.reach right.P
+  left : CornerCost (D a).color.a (P.network.p a)
+  right : CornerCost (D d).color.a (P.network.p d)
+  near : ∀ z ∈ square, a ∈ P.tags z → Diagonal.height b z ≤ left.reach
+  far : ∀ z ∈ square, d ∈ P.tags z → √2 - Diagonal.height b z ≤ right.reach
 
 theorem gap_bound (ha : Admissible A) {b : Bool} {a i d j : Idx}
     (hs : SideOrder P.tags b a i d j) (C : P.Caps b a d)
     (hall : ∀ k : Idx, k = a ∨ k = i ∨ k = d ∨ k = j)
     (hia : i ≠ a) (hid : i ≠ d) (hja : j ≠ a) (hjd : j ≠ d) (hij : i ≠ j) :
-    2 * (√2 - Corner.reach C.right.P - Corner.reach C.left.P) ≤ P.network.remaining a d := by
-  have hc : 0 ≤ c := by unfold c; positivity
-  have h := P.gap_link ha hs hij hall (mul_nonneg hc C.left.meet.positive.le)
-    (mul_nonneg hc C.right.meet.positive.le) C.near C.far
+    2 * (√2 - C.right.reach - C.left.reach) ≤ P.network.remaining a d := by
+  have h := P.gap_link ha hs hij hall C.left.nonneg
+    C.right.nonneg C.near C.far
   exact (mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ) ≤ 2)).trans
     (P.network.remaining_pair hia hid hja hjd hij)
 

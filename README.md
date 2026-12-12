@@ -8,7 +8,7 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 [Read the five-page proof draft](docs/Four-Equal-Areas.pdf) · [Lean problem statement](FourEqualAreas/Problem.lean) · [LaTeX source](docs/four.tex)
 
-**Status**  Lean proves the upper bound. The PDF presents a proposed proof of optimality awaiting independent review. The universal lower bound remains open in this formalization.
+**Status**  Lean proves the upper bound and the matching lower bound for every admissible polygonal partition with a single color near each corner. The general problem still requires an approximation theorem. The PDF presents the proposed argument for that step.
 
 - [`candidate_admissible`](FourEqualAreas/Area.lean) proves the four concrete cells are measurable, disjoint, contained in the square, cover it and each have Lebesgue area exactly $1/4$.
 - [`candidate_upper_bound` and `candidate_beats_eight`](FourEqualAreas/UpperBound.lean) prove the sum of their De Giorgi perimeters is at most the displayed value and strictly below $8$.
@@ -24,7 +24,7 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. This replaces the mixed-area argument for that step of the draft.
 
-[`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines this estimate with a conditional argument for disconnected components and all boundary cases. It takes a `FiniteData` record as input. [The proof map](docs/LowerBound.md) lists the remaining geometric obligations. No theorem constructs this record from an arbitrary admissible partition.
+[`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines the numerical estimates for disconnected components and all boundary cases. [The proof map](docs/LowerBound.md) explains how Lean constructs these estimates from the actual partition.
 
 [Crossing.lean](FourEqualAreas/Crossing.lean) proves any two continuous paths joining opposite corners must meet. A [grid proof](FourEqualAreas/Miranda.lean) of the two-dimensional intermediate value theorem gives the crossing. [OppositeContacts.lean](FourEqualAreas/OppositeContacts.lean) and [Separation.lean](FourEqualAreas/Separation.lean) apply it to connected regions with specified contacts.
 
@@ -38,11 +38,13 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [MergedPaths.lean](FourEqualAreas/MergedPaths.lean) proves the four merged regions are path connected. [CornerLabels.lean](FourEqualAreas/CornerLabels.lean) derives their corner counts and rules out simultaneous contacts between both opposite pairs in the one-corner case.
 
-[NoCorners.lean](FourEqualAreas/NoCorners.lean) proves a nonseparating merged cell with no corners touches at most one side. [TwoCorners.lean](FourEqualAreas/TwoCorners.lean) proves one with exactly two corners has interior cost at least one. [OppositeGap.lean](FourEqualAreas/OppositeGap.lean) derives the diagonal gap estimate from corner paths with reach bounds. These arguments require no boundary arc counts.
+[NoCorners.lean](FourEqualAreas/NoCorners.lean) proves a nonseparating merged cell with no corners touches at most one side. [TwoCorners.lean](FourEqualAreas/TwoCorners.lean) proves one with exactly two corners has interior cost at least one. [OppositeGap.lean](FourEqualAreas/OppositeGap.lean) derives the diagonal gap estimate from the diagonal extents of the opposite cells. These arguments require no boundary arc counts.
 
 [ShortCut.lean](FourEqualAreas/ShortCut.lean) proves the square isoperimetric bound $p\ge\min\{1,\sqrt{\pi a},\sqrt{\pi(1-a)}\}$ for any selection of components in the measured mesh. [AppliedCuts.lean](FourEqualAreas/AppliedCuts.lean) also proves $p\ge\sqrt{2\pi a}$ for a merged cell meeting at most one side. The proof uses weighted projections of the actual cut edges.
 
-[Bridge.lean](FourEqualAreas/Bridge.lean) reduces the remaining work to exact-area polygonal approximation and sharp corner paths for the two diagonal orientations.
+[SharpSector.lean](FourEqualAreas/SharpSector.lean) proves the sharp corner estimate directly for a connected patch using angular projections. [MeshCorners.lean](FourEqualAreas/MeshCorners.lean) applies it in both diagonal orientations.
+
+[`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. The general result `conjecture_of_density` takes one remaining argument, `PolygonalDensity`.
 
 ## Check the Lean development
 
@@ -54,7 +56,7 @@ lake --wfail build
 lake env lean Audit.lean
 ```
 
-[Audit.lean](Audit.lean) reports the axioms used by the main results. It also prints both geometric propositions required by the conditional theorem. A successful build leaves those propositions open.
+[Audit.lean](Audit.lean) reports the axioms used by the main results and prints the exact scope of the polygonal theorem and the remaining density assumption.
 
 - [Problem.lean](FourEqualAreas/Problem.lean) defines admissible partitions, De Giorgi perimeter on the whole plane and the minimization problem. It proves invariance of perimeter under changes on a null set and splits the conjecture into a lower bound and attainment.
 - [Constants.lean](FourEqualAreas/Constants.lean) verifies the arc integral, length formulas, positivity of the central gap and the numerical interval for the target.

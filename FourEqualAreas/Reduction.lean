@@ -9,32 +9,35 @@ open Real Finset
 
 namespace FourEqualAreas.Lower
 
-/-- Two axis-based chains bounding the chosen area from above. -/
-structure CornerPaths (a p : ℝ) where
-  P : Corner.Chain
-  Q : Corner.Chain
-  meet : Corner.Pair P Q
-  area : a ≤ P.area + Q.area
-  length : P.len + Q.len ≤ p
+/-- A reach and the sharp estimate for the interior cost of one corner. -/
+structure CornerCost (a p : ℝ) where
+  reach : ℝ
+  nonneg : 0 ≤ reach
+  sharp : 2 * √(v*a) ≤ p - reach
 
-/-- In the one-corner case, choose two cells sharing no edge. Supply the
-two corner paths and the bound on the remaining interface. The mesh
-argument derives this bound by projecting actual edges. -/
+theorem CornerCost.floor {a p : ℝ} (W : CornerCost a p) (ha : 0 ≤ a) (hu : a ≤ 1/4)
+    (hl : 0.342 ≤ √a) : √v ≤ p - W.reach + fee a / 2 := by
+  have hq := W.sharp
+  rw [Real.sqrt_mul v_pos.le] at hq
+  have hs : √a ≤ 1/2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith only [hu]⟩
+  have he := mul_le_mul_of_nonneg_right compensation.le (sub_nonneg.mpr hs)
+  linarith only [he,hq,fee_floor ha hu hl]
+
+/-- The two corner estimates and the remaining projected gap for
+opposite cells with no shared edge. -/
 structure Opposite (C : Idx → Color) (N : Network) where
   i : Idx
   j : Idx
   distinct : i ≠ j
   separate : N.link i j = 0
-  left : CornerPaths (C i).a (N.p i)
-  right : CornerPaths (C j).a (N.p j)
-  gap_bound : 2 * (√2 - Corner.reach right.P - Corner.reach left.P) ≤ N.remaining i j
+  left : CornerCost (C i).a (N.p i)
+  right : CornerCost (C j).a (N.p j)
+  gap_bound : 2 * (√2 - right.reach - left.reach) ≤ N.remaining i j
 
 theorem Small.no_opposite {C : Idx → Color} {N : Network} (h : Small C N)
     (O : Opposite C N) : False := by
-  have hl := corner_floor (C O.i).a_nonneg (C O.i).a_le (h.big O.i).le
-    O.left.meet O.left.area O.left.length
-  have hr := corner_floor (C O.j).a_nonneg (C O.j).a_le (h.big O.j).le
-    O.right.meet O.right.area O.right.length
+  have hl := O.left.floor (C O.i).a_nonneg (C O.i).a_le (h.big O.i).le
+  have hr := O.right.floor (C O.j).a_nonneg (C O.j).a_le (h.big O.j).le
   have hb := h.cost
   unfold charge at hb
   rw [sum_add_distrib, N.accounting O.distinct O.separate] at hb

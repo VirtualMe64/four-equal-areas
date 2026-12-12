@@ -1,18 +1,18 @@
 # What the lower bound needs
 
-[The central theorem](../FourEqualAreas/Reduction.lean) proves a numerical conclusion for finite measurements satisfying geometric hypotheses. It does **not** prove that every competing partition supplies those measurements. For polygonal partitions the square and half-plane isoperimetric bounds are now proved from the measured mesh. The sharp corner step still requires path witnesses.
+[The polygonal theorem](../FourEqualAreas/Bridge.lean) proves the sharp lower bound for any admissible partition described almost everywhere by a finite arrangement of affine lines, provided that a neighborhood of each corner has one color up to a null set. Lean constructs all inputs to the [numerical reduction](../FourEqualAreas/Reduction.lean). The step from general finite-perimeter partitions to this class remains open.
 
 Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The table describes the inputs to the numerical reduction. The sections below derive several of them from more concrete path and contact data.
 
-| Stage | Geometric input still needed | Verified deduction |
-| --- | --- | --- |
-| [Components](../FourEqualAreas/Components.lean) | None beyond the measured polygonal mesh and the preceding estimates | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
-| [Merging](../FourEqualAreas/Accounting.lean) | None beyond the measured polygonal mesh and the preceding estimates | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
-| [Merged areas](../FourEqualAreas/Profile.lean) | None beyond the measured polygonal mesh and the preceding estimates | Single cells and pair cuts satisfy the quantitative lower bounds needed below. |
-| [Graph](../FourEqualAreas/Network.lean) and [boundary](../FourEqualAreas/BoundaryCases.lean) | None beyond the measured polygonal mesh and the preceding estimates | A strict improvement would have no separating label and exactly one corner per merged cell. |
-| [Corner paths](Corner.md) | For a nonadjacent opposite pair, axis-based paths whose length and shoelace area bound the relevant quantities | The sharp lower bound on length minus diagonal reach holds for both pairs of paths. |
-| [Gap](../FourEqualAreas/GapBound.lean) | The corner paths reach at least as far along the diagonal as their respective cells. | The interface between the other two cells projects across the gap. Its measured length bounds the gap. |
-| [Assembly](../FourEqualAreas/Reduction.lean) | All the preceding data for the same competitor | Combining the bounds contradicts any strict improvement. |
+| Stage | Verified deduction |
+| --- | --- |
+| [Components](../FourEqualAreas/Components.lean) | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
+| [Merging](../FourEqualAreas/Accounting.lean) | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
+| [Merged areas](../FourEqualAreas/AppliedCuts.lean) | Single cells and pair cuts satisfy the required quantitative lower bounds. |
+| [Boundary](../FourEqualAreas/BoundaryCases.lean) | A strict improvement would have no separating label and exactly one corner per merged cell. |
+| [Corner cost](../FourEqualAreas/SharpSector.lean) | The interior cost minus the diagonal reach satisfies the sharp area bound. |
+| [Gap](../FourEqualAreas/GapBound.lean) | The interface between the remaining cells projects across the gap. |
+| [Assembly](../FourEqualAreas/Bridge.lean) | The estimates together exclude any strict improvement in this class. |
 
 The numerical cutoffs differ from the PDF. For example, the formal proof only uses a lower bound of $0.342^2=0.116964$ on core area. This follows from a product inequality for finite sums. The subsequent bounds were checked with that weaker cutoff.
 
@@ -22,7 +22,7 @@ A separate approximation argument is needed for arbitrary finite-perimeter cells
 
 [Polygons.lean](../FourEqualAreas/Polygons.lean) describes a polygonal partition by labels on a finite arrangement of lines. [Faces.lean](../FourEqualAreas/Faces.lean) expresses each color as a finite union of convex sets up to null sets. Take the interiors of those sets, form their union, then take the interior of its closure. This fills cracks along artificial line cuts. The difference has area zero because it lies in finitely many convex frontiers.
 
-[Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The geometric input now receives this decomposition. The interior edges can also be constructed, as described below.
+[Division.lean](../FourEqualAreas/Division.lean) proves every connected component of this open set meets one of the original face interiors. A convex face interior lies in one component, so there are finitely many components. Lean enumerates them, verifies path connectivity and their total area, and selects a largest one. The interior edges can also be constructed, as described below.
 
 [Junctions.lean](../FourEqualAreas/Junctions.lean) shows that distinct components of the same color can only have finitely many common closure points inside the square. Away from intersections of nonparallel lines, both open half-balls have constant labels. The regular open representative is locally convex there, which rules out a common contact of two different components.
 
@@ -59,6 +59,7 @@ The unconditional theorem `polygonal.measured_contacts` in [Bridge.lean](../Four
 $$4+\sum_c\sum_d w(c,d)\le\sum_i P(A_i).$$
 
 No condition on corner labels is needed for this step.
+
 ## From components to four connected regions
 
 [Grouping.lean](../FourEqualAreas/Grouping.lean) chooses one largest component of each color as a core. Among all remaining components, positive-length contacts generate equivalence classes. Each class goes to a core maximizing its total contact. [MergeCost.lean](../FourEqualAreas/MergeCost.lean) constructs the new network, sums the areas of assigned components, and proves the exact identity
@@ -109,15 +110,32 @@ The reduction uses this fact directly, without counting boundary arcs. In a puta
 - **Two.** [SliceExit.lean](../FourEqualAreas/SliceExit.lean) and [TwoCorners.lean](../FourEqualAreas/TwoCorners.lean) show the internal interfaces project across a full unit interval. This proves the required cost of at least one.
 - **One each.** [Across.lean](../FourEqualAreas/Across.lean) shows that only the labels of the two endpoints may occur on a side.
 
+## Sharp corner cost from projections
+
+Use coordinates measured from a corner. The closed merged region contains the origin, is connected and misses the walls $x=1$ and $y=1$. Let $B$ be its area, $L$ its interior edge cost and $(p,q)$ a point maximizing $x+y$. Write $c=1/\sqrt2$.
+
+For each interior edge let $X,Y$ be the absolute coordinate differences of its endpoints. Set
+
+$$H(t)=\sum_{\text{edges}}\max(X\cos t,Y\sin t),\qquad 0\le t\le\pi/2.$$
+
+[SupportProjection.lean](../FourEqualAreas/SupportProjection.lean) and [SupportIntegral.lean](../FourEqualAreas/SupportIntegral.lean) prove $x\cos t+y\sin t\le H(t)$ throughout the region. The proof projects in two reflected directions. For positive coefficients $a,b$, let $u,w$ be the largest coordinates on the horizontal and vertical axes respectively. Up to finitely many exceptional levels, the projection onto $ax+by$ counts one exit above $au$ and another above $bw$, up to the projection of the chosen point. The projection onto $ax-by$ covers $[-bw,au]$. Adding cancels the two intercepts. [Angular.lean](../FourEqualAreas/Angular.lean) integrates each maximum by splitting where the two terms agree. This gives $\int_0^{\pi/2}H=L$.
+
+Set $k=2\,\mathrm{tip}/(p+q)$ and write $r$ for the candidate radius. At a height $0\le y\le q$, use the supporting line at $t=\arcsin(ky/r)$ to bound the horizontal coordinate by $(H(t)-y\sin t)/\cos t$. [WingArea.lean](../FourEqualAreas/WingArea.lean) uses this bound to the right of $p$, and the reflected bound for $0\le x\le p$. Maximality of $p+q$ ensures coverage. [WingIntegral.lean](../FourEqualAreas/WingIntegral.lean) integrates the graphs using $y=(r/k)\sin t$. For angles between the two ranges, the support bound at $(p,q)$ suffices. The result is
+
+$$k^2 B+G(kp)+G(kq)-k^2pq\le rkL.$$
+
+The [potential estimate](../FourEqualAreas/CornerPotential.lean) and rescaling now give
+
+$$L-c(p+q)\ge 2\sqrt{vB}.$$
+
+[SharpSector.lean](../FourEqualAreas/SharpSector.lean) and [MeshCorners.lean](../FourEqualAreas/MeshCorners.lean) carry out this argument and apply it to the actual cells. The [chain argument](Corner.md) remains a separate verified result.
+
 ## Measuring the diagonal gap
 
-For an opposite pair with no shared edge, suppose the two corner paths bound the diagonal extent of their cells. At every level strictly between those bounds, [DiagonalSlice.lean](../FourEqualAreas/DiagonalSlice.lean) gives a connected line segment with endpoints on the square boundary. The side restrictions force distinct labels at its ends. [GapContact.lean](../FourEqualAreas/GapContact.lean) finds an interior point incident to both of the remaining labels by connectedness.
+For an opposite pair with no shared edge, use the two maximal diagonal reaches proved above. At every level strictly between those bounds, [DiagonalSlice.lean](../FourEqualAreas/DiagonalSlice.lean) gives a connected line segment with endpoints on the square boundary. The side restrictions force distinct labels at its ends. [GapContact.lean](../FourEqualAreas/GapContact.lean) finds an interior point incident to both of the remaining labels by connectedness.
 
 [ContactProjection.lean](../FourEqualAreas/ContactProjection.lean) bounds the projected measure by the contact weight, allowing finitely many exceptional points. [GapBound.lean](../FourEqualAreas/GapBound.lean) and [OppositeGap.lean](../FourEqualAreas/OppositeGap.lean) combine the estimates for either diagonal. The contact weights count the resulting length twice.
 
-## Open propositions
+## Remaining approximation step
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given the measured contacts, merged areas, network and corner labels. The theorem `conjecture_of_geometry` takes both propositions as arguments. Each covers substantial work.
-
-- **Approximation** must preserve all four areas exactly, allow arbitrarily little extra cost, and give a single color near each corner.
-- **Geometry** still needs corner paths with area, length and reach bounds for opposite cells without a shared edge when every cell owns one corner and no label separates the graph. The two fields of `Realization` in [Bridge.lean](../FourEqualAreas/Bridge.lean) correspond to the two diagonals. All component, single-cell, pair and cornerless estimates are now derived from the mesh.
+[`conjecture_of_density`](../FourEqualAreas/Bridge.lean) takes one explicit input, [`PolygonalDensity`](../FourEqualAreas/Polygons.lean). For every admissible finite-cost partition and every positive tolerance it asks for a polygonal partition with the same four areas, a single color near each corner, and at most that tolerance of additional whole-plane perimeter. Lean has yet to establish this approximation property.

@@ -1,13 +1,9 @@
-import FourEqualAreas.AppliedCuts
-import FourEqualAreas.NoCorners
-import FourEqualAreas.OppositeGap
-import FourEqualAreas.PathData
+import FourEqualAreas.MeshCorners
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
 
-/-! Two open geometric propositions. They separate the approximation issue
-from constructing finite planar data. The outer boundary is proved separately.
-Neither proposition is declared as an axiom. -/
+/-! The polygonal lower bound follows from the measured mesh. Exact-area
+density remains an explicit argument for the general conclusion. -/
 
 noncomputable section
 open Real Set MeasureTheory
@@ -28,29 +24,13 @@ theorem polygonal.measured_contacts {A : Cells} (hp : polygonal A) (ha : Admissi
 
 open Lower
 
-/-- The remaining sharp corner paths on the measured mesh.
-All areas, contact lengths, corner labels and the assignment are fixed. -/
-structure Realization {A : Cells} (ha : PolygonPartition A)
-    {D : ∀ i, Division (A i)} {M : EdgeMesh D} (P : M.Pairing) where
-  first : (∀ i, ¬ P.network.separates i) → (∀ i, P.count ha i = 1) →
-    P.network.link (P.label ha 0) (P.label ha 2) = 0 →
-      Nonempty (P.Caps false (P.label ha 0) (P.label ha 2))
-  second : (∀ i, ¬ P.network.separates i) → (∀ i, P.count ha i = 1) →
-    P.network.link (P.label ha 1) (P.label ha 3) = 0 →
-      Nonempty (P.Caps true (P.label ha 1) (P.label ha 3))
+namespace EdgeMesh.Pairing
 
-/-- Open step 2. Construct the two pairs of corner chains when required. -/
-def PolygonalGeometry : Prop :=
-  ∀ (A : Cells) (ha : PolygonPartition A) (D : ∀ i, Division (A i))
-    (M : EdgeMesh D) (P : M.Pairing), Nonempty (Realization ha P)
+variable {A : Cells} {D : ∀ i, Division (A i)} {M : EdgeMesh D} (P : M.Pairing)
+    (ha : PolygonPartition A)
 
-namespace Realization
-
-variable {A : Cells} {ha : PolygonPartition A} {D : ∀ i, Division (A i)}
-  {M : EdgeMesh D} {P : M.Pairing} (R : Realization ha P)
-
-/-- Populate the original numerical reduction using the measured graph. -/
-def data : PathData (fun i => (D i).color) where
+/-- Populate all the data in the finite reduction from the measured graph. -/
+def data (ha : PolygonPartition A) : PathData (fun i => (D i).color) where
   B := ∑ c, ∑ d, P.weight c d
   D := P.contacts
   N := P.network
@@ -69,30 +49,29 @@ def data : PathData (fun i => (D i).color) where
   count := P.count_total ha
   side := fun _ hn hc => P.no_corner_cost ha hn hc
   spanning := fun _ hn hc => P.two_corners ha hn hc
-  opposite := fun hn hc => P.caps_opposite ha hn hc (R.first hn hc) (R.second hn hc)
+  opposite := P.actual_opposite ha
 
-include R in
+include ha in
 theorem contact_bound :
     ENNReal.ofReal (target - 4) ≤ ENNReal.ofReal (∑ c, ∑ d, P.weight c d) := by
-  have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
+  have he : target - 4 ≤ (P.data ha).B := by linarith only [(P.data ha).lower_bound]
   exact ENNReal.ofReal_le_ofReal he
 
-end Realization
+end EdgeMesh.Pairing
 
-theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
+theorem polygonal_bound {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
   obtain ⟨D,M,P,hb⟩ := ha.finite.measured_contacts ha.admissible
-  obtain ⟨R⟩ := hg A ha D M P
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
-  have h := add_le_add_right R.contact_bound (4 : ℝ≥0∞)
+  have h := add_le_add_right (P.contact_bound ha) (4 : ℝ≥0∞)
   have he : ENNReal.ofReal (target - 4) + 4 = ENNReal.ofReal target := by
     have hu := ENNReal.ofReal_add hp (show (0:ℝ) ≤ 4 by norm_num)
     simpa using hu.symm
   rw [he, add_comm] at h
   exact h.trans hb
 
-/-- Conditional conclusion. Both arguments remain open in this development. -/
-theorem conjecture_of_geometry (hd : PolygonalDensity) (hg : PolygonalGeometry) : Conjecture := by
+/-- Exact-area polygonal density suffices for the full conclusion. -/
+theorem conjecture_of_density (hd : PolygonalDensity) : Conjecture := by
   apply conjecture_iff_lower_bound.mpr
   intro A ha
   by_cases hf : total A = ∞
@@ -102,6 +81,6 @@ theorem conjecture_of_geometry (hd : PolygonalDensity) (hg : PolygonalGeometry) 
   intro ε hε
   obtain ⟨P,hP,hc⟩ := hd A ha hf ε hε
   exact (ENNReal.ofReal_le_ofReal_iff
-    (add_nonneg ENNReal.toReal_nonneg hε.le)).mp ((polygonal_bound hg hP).trans hc)
+    (add_nonneg ENNReal.toReal_nonneg hε.le)).mp ((polygonal_bound hP).trans hc)
 
 end FourEqualAreas
