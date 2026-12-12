@@ -1,20 +1,34 @@
 # four-equal-areas
 
-How small can the sum of the four perimeters be when a unit square is partitioned into four regions of equal area? Shared edges count twice. The proposed answer is
+How small can the sum of the four perimeters be when a unit square is partitioned into four regions of equal area? Shared edges count twice. The minimum is
 
 $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots$$
 
 ![The square grid compared with the four-arc partition](docs/Square-Partitions.png)
 
-[Read the five-page proof draft](docs/Four-Equal-Areas.pdf) · [Lean problem statement](FourEqualAreas/Problem.lean) · [LaTeX source](docs/four.tex)
+[Read the five-page proof draft](docs/Four-Equal-Areas.pdf) · [Expanded Lean theorem](Statement.lean) · [Lean definitions](FourEqualAreas/Problem.lean) · [LaTeX source](docs/four.tex)
 
-**Status**  Lean proves the upper bound and the matching lower bound for **every admissible polygonal partition**, including those with cuts ending at corners. The general problem still requires an approximation theorem. The PDF presents the proposed argument for that step.
+**Lean proof complete.** [`FourEqualAreas.minimum`](FourEqualAreas/Minimum.lean) proves that this value is the least possible sum. [`lower_bound`](FourEqualAreas/Minimum.lean) applies to every admissible competitor, and [`candidate_exact`](FourEqualAreas/Minimum.lean) proves equality for the four-arc construction. Uniqueness is outside the theorem.
 
-- [`candidate_admissible`](FourEqualAreas/Area.lean) proves the four concrete cells are measurable, disjoint, contained in the square, cover it and each have Lebesgue area exactly $1/4$.
-- [`candidate_upper_bound` and `candidate_beats_eight`](FourEqualAreas/UpperBound.lean) prove the sum of their De Giorgi perimeters is at most the displayed value and strictly below $8$.
-- [`conjecture_iff_lower_bound`](FourEqualAreas/UpperBound.lean) reduces the full minimum problem to showing that every admissible partition has sum at least the displayed value. Together with the upper bound this would prove equality for the construction.
+The [formal statement](FourEqualAreas/Problem.lean) uses four Lebesgue measurable subsets of the unit square. Each has area $1/4$. They cover the square and are pairwise disjoint up to null sets. Each cell pays its full De Giorgi perimeter in the plane. No connectedness or boundary regularity is required.
 
-## Progress on the lower bound
+## Proof progress
+
+Each row records whether Lean has proved the indicated result. All intermediate hypotheses in the reduction have been discharged.
+
+| Stage | Complete | Lean result |
+| --- | ---: | --- |
+| Construction and upper bound | 100% | [`candidate_admissible`](FourEqualAreas/Area.lean), [`candidate_upper_bound`](FourEqualAreas/UpperBound.lean) |
+| Lower bound for all polygonal partitions | 100% | [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) |
+| Corner and area repairs | 100% | [`polygonal.clean`](FourEqualAreas/AllPolygons.lean), [`Repair.exact_areas`](FourEqualAreas/ExactAreas.lean) |
+| Boundary identity and smooth approximation | 100% | [`Admissible.total_eq`](FourEqualAreas/BoundaryIdentity.lean), [`Approx.SmoothSequence.strict`](FourEqualAreas/VariationLimit.lean) |
+| Threshold selection and rounding | 100% | [`Approx.Plan.cover`](FourEqualAreas/ScalarReduction.lean), [`Approx.Cover.round`](FourEqualAreas/OrderedCover.lean) |
+| Scalar approximation and polygonal density | 100% | [`scalar_approximation`, `polygonal_density`](FourEqualAreas/Minimum.lean) |
+| **General lower bound and attainment** | **100%** | [`lower_bound`, `candidate_exact`, `minimum`](FourEqualAreas/Minimum.lean) |
+
+The [proof map](docs/LowerBound.md) follows the formal argument. The five-page PDF is an earlier mathematical draft. Its approximation step cites an external density theorem. The Lean development proves the approximation it needs directly.
+
+## How the lower bound works
 
 [Outside.lean](FourEqualAreas/Outside.lean) and [BoundaryIdentity.lean](FourEqualAreas/BoundaryIdentity.lean) prove the following identity for **every** admissible partition, with no assumptions about polygonality, connectedness or finite perimeter.
 
@@ -22,7 +36,7 @@ $$4+\sum_i P(A_i;Q^\circ)=\sum_i P(A_i).$$
 
 The proof uses a smooth field in a narrow strip along the four sides, disjoint from the interior test fields. It recovers the outer contribution by letting the strip width approach zero. The reverse inequality follows by cutting off arbitrary test fields near the sides and bounding the combined loss by four.
 
-[The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. This replaces the mixed-area argument for that step of the draft.
+[The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. The final proof uses the angular projection estimate below for actual cells.
 
 [`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines the numerical estimates for disconnected components and all boundary cases. [The proof map](docs/LowerBound.md) explains how Lean constructs these estimates from the actual partition.
 
@@ -46,11 +60,13 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) removes the single-color corner hypothesis by preserving all four areas while changing arbitrarily little perimeter.
 
-[`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_interior_approximation`](FourEqualAreas/BoundaryIdentity.lean) takes one remaining argument, `InteriorApproximation`. It suffices to find polygonal tilings whose areas approach $1/4$ and whose **interior** perimeter sum does not exceed the original by more than the tolerance.
+[`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_interior_approximation`](FourEqualAreas/BoundaryIdentity.lean) explains why it suffices to find polygonal tilings whose areas approach $1/4$ and whose **interior** perimeter sum does not exceed the original by more than the tolerance.
 
 [SmoothSequence.lean](FourEqualAreas/SmoothSequence.lean) proves simultaneous smooth approximation of the four indicator functions. The four weights are in $[0,1]$, sum to one throughout the square, and converge almost everywhere and in $L^1$. [VariationLimit.lean](FourEqualAreas/VariationLimit.lean) shows that the integral of each gradient norm converges to the corresponding relative perimeter.
 
 [OrderedCover.lean](FourEqualAreas/OrderedCover.lean) turns a polygonal cover into a partition without increasing the sum of the relative perimeters. [`conjecture_of_cover`](FourEqualAreas/CoverReduction.lean) therefore only needs four possibly overlapping polygonal sets covering the square, with upper bounds on their areas and combined interior cost. The [threshold argument](FourEqualAreas/ScalarReduction.lean) reduces construction of these covers to [approximating one smooth scalar function](FourEqualAreas/ScorePlan.lean) by a score with polygonal superlevel sets and controlled gradient cost.
+
+[ModelLines.lean](FourEqualAreas/ModelLines.lean) describes the superlevel sets using finitely many affine tests. [ResidualBound.lean](FourEqualAreas/ResidualBound.lean) bounds the Lipschitz error. [Minimum.lean](FourEqualAreas/Minimum.lean) assembles these estimates into the scalar approximation, proves density, and concludes the minimum theorem.
 
 ## Check the Lean development
 
@@ -59,10 +75,14 @@ Install [elan](https://github.com/leanprover/elan), then run the following from 
 ```sh
 lake exe cache get
 lake --wfail build
+lake env lean Statement.lean
 lake env lean Audit.lean
+lake env lean --run Replay.lean
 ```
 
-[Audit.lean](Audit.lean) reports the axioms used by the main results and prints the exact scope of the polygonal theorem and the remaining density assumption.
+[Statement.lean](Statement.lean) checks both the bound and attainment with the definitions of the square, admissibility, perimeter and value written out. [Audit.lean](Audit.lean) prints the statement, definitions and axiom dependencies. The final results depend only on `propext`, `Classical.choice` and `Quot.sound`. [Replay.lean](Replay.lean) sends the project's safe, nonpartial declarations through Lean's kernel in a fresh environment with only the external dependencies imported.
+
+## Construction details
 
 - [Problem.lean](FourEqualAreas/Problem.lean) defines admissible partitions, De Giorgi perimeter on the whole plane and the minimization problem. It proves invariance of perimeter under changes on a null set and splits the conjecture into a lower bound and attainment.
 - [Constants.lean](FourEqualAreas/Constants.lean) verifies the arc integral, length formulas, positivity of the central gap and the numerical interval for the target.

@@ -73,7 +73,7 @@ open FourEqualAreas
 #print axioms polygonal_bound
 #print axioms conjecture_of_density
 
--- The general theorem still takes the approximation property as an argument.
+-- Intermediate reductions, followed below by proofs of their hypotheses.
 #check polygonal.measured_contacts
 #check conjecture_of_density
 #print PolygonalDensity
@@ -133,3 +133,23 @@ open FourEqualAreas
 #print axioms conjecture_of_scalar
 #print Approx.ScalarApproximation
 #check conjecture_of_scalar
+
+-- Unconditional approximation, lower bound, attainment and minimum.
+#print axioms Approx.residual_envelope
+#print axioms Approx.TaylorData.residual
+#print axioms Approx.TaylorData.poly
+#print axioms scalar_approximation
+#print axioms polygonal_density
+#print axioms lower_bound
+#print axioms candidate_exact
+#print axioms minimum
+#print axioms conjecture
+#check lower_bound
+#check candidate_exact
+#check minimum
+#print Conjecture
+#print Admissible
+#print perimeter
+#print total
+#print target
+#print v

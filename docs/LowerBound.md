@@ -1,6 +1,6 @@
-# What the lower bound needs
+# Proof of the lower bound
 
-[The polygonal theorem](../FourEqualAreas/AllPolygons.lean) proves the sharp lower bound for any admissible partition described almost everywhere by a finite arrangement of affine lines. Lean constructs all inputs to the [numerical reduction](../FourEqualAreas/Reduction.lean). The step from general finite-perimeter partitions to this class remains open.
+[The polygonal theorem](../FourEqualAreas/AllPolygons.lean) proves the sharp lower bound for any admissible partition described almost everywhere by a finite arrangement of affine lines. Lean constructs all inputs to the [numerical reduction](../FourEqualAreas/Reduction.lean). [Minimum.lean](../FourEqualAreas/Minimum.lean) proves the approximation result and the lower bound for all admissible partitions. The last sections explain the passage to general sets.
 
 Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The table describes the inputs to the numerical reduction. The sections below derive several of them from more concrete path and contact data.
 
@@ -16,7 +16,7 @@ Write $B$ for the sum of all interior perimeters before merging. The goal for th
 
 The numerical cutoffs differ from the PDF. For example, the formal proof only uses a lower bound of $0.342^2=0.116964$ on core area. This follows from a product inequality for finite sums. The subsequent bounds were checked with that weaker cutoff.
 
-A separate approximation argument is needed for arbitrary finite-perimeter cells. See page 5 of the [proposed proof](Four-Equal-Areas.pdf).
+The approximation proof below uses smooth weights and their level sets. Page 5 of the [earlier draft](Four-Equal-Areas.pdf) gives an alternative approach via a density theorem.
 
 ## Constructing the components
 
@@ -175,4 +175,22 @@ For four fractional weights $u_i$, take $u_i\prod_{j<i}(1-u_j)$ in the forward o
 
 [LevelTests.lean](../FourEqualAreas/LevelTests.lean) tests area and interior flux against the superlevel sets. For any fixed threshold strictly between zero and one, the indicators converge almost everywhere to the original colors. [Threshold.lean](../FourEqualAreas/Threshold.lean) applies Fatou’s lemma again. The lower limit of the combined estimates is at least the original sum at each threshold, and the average of these lower limits is at most that sum. They therefore agree almost everywhere.
 
-[ScalarReduction.lean](../FourEqualAreas/ScalarReduction.lean) selects one such threshold between $1/16$ and $1/8$. At least one original smooth weight is at least $1/4$ at every point. For sufficiently small uniform score errors the four superlevel sets cover the square. The area and cost conditions then hold simultaneously for some sufficiently fine approximation. This step assumes [`ScalarApproximation`](../FourEqualAreas/ScorePlan.lean).
+[ScalarReduction.lean](../FourEqualAreas/ScalarReduction.lean) selects one such threshold between $1/16$ and $1/8$. At least one original smooth weight is at least $1/4$ at every point. For sufficiently small uniform score errors the four superlevel sets cover the square. The area and cost conditions then hold simultaneously for some sufficiently fine approximation. The input to this reduction is [`ScalarApproximation`](../FourEqualAreas/ScorePlan.lean), proved next.
+
+## Constructing the scalar approximation
+
+Fix a twice continuously differentiable function $f$ on the plane and a tolerance $\delta>0$. On the square, the derivative of $f$ has a Lipschitz bound $L>0$ by compactness. [TangentNet.lean](../FourEqualAreas/TangentNet.lean) chooses finitely many sites such that every point of the square lies within $r$ of a site. For each site $a$ form
+
+$$B_a(x)=-2L\|x-a\|^2,\qquad T_a(x)=f(a)+Df(a)(x-a)+B_a(x).$$
+
+Take $v(x)=\max_a T_a(x)-\max_b B_b(x)$. The inequality $v(x)>t$ holds exactly when some $a$ satisfies $T_a(x)-B_b(x)>t$ for every $b$. Each difference is affine because the quadratic terms cancel. [ModelLines.lean](../FourEqualAreas/ModelLines.lean) converts these comparisons into a finite line arrangement.
+
+The Taylor bound puts $f(x)-T_a(x)$ between $L\|x-a\|^2$ and $3L\|x-a\|^2$. [ActiveSites.lean](../FourEqualAreas/ActiveSites.lean) shows that any maximizing site for $T$ lies within $2r$ and one for $B$ lies within $r$. In particular $|v-f|\le 3Lr^2$ on the square.
+
+[ResidualBound.lean](../FourEqualAreas/ResidualBound.lean) bounds the Lipschitz constant of $v-f$ by $27Lr$. For points within $r$ of each other, use a maximizing site for $T$ at one point and for $B$ at the other. Both sites are within $3r$ of both points. The Taylor remainder and two differences of squared distances give the estimate. For more distant points the uniform error bound suffices.
+
+Choose $r=\min(1,\delta/(27L))$. Both the uniform error and its Lipschitz constant are then at most $\delta$. [ResidualEnvelope.lean](../FourEqualAreas/ResidualEnvelope.lean) extends the residual to a function $g$ on the plane with the same Lipschitz bound. [SmoothResidual.lean](../FourEqualAreas/SmoothResidual.lean) smooths $g$ by convolution at radius $d$, preserving that bound and moving its values by at most $\delta d$. Adding the smoothed residual to $f$ and subtracting $\delta d$ gives smooth functions below $v$ that converge to it. Their gradient integrals exceed that of $f$ by at most $\delta$ since the square has area one.
+
+## Conclusion
+
+[Minimum.lean](../FourEqualAreas/Minimum.lean) obtains the polygonal cover, resolves overlaps, restores areas and repairs corners at arbitrarily small additional cost. The polygonal lower bound passes to all finite-cost competitors. Infinite cost satisfies the inequality immediately. Combining this bound with [the construction](../FourEqualAreas/UpperBound.lean) gives the attained minimum.
