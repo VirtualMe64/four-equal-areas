@@ -115,11 +115,14 @@ theorem Faces.divide {E : Set Plane} (F : Faces E) (hE : volume E = 1/4) :
   · rw [hU]
     exact F.region_ae
 
-theorem PolygonPartition.divisions {A : Cells} (P : PolygonPartition A) :
+theorem polygonal.divisions {A : Cells} (hp : polygonal A) (ha : Admissible A) :
     Nonempty (∀ i, Division (A i)) := by
   have h (i : Fin 4) : Nonempty (Division (A i)) := by
-    obtain ⟨F⟩ := P.finite.faces i
-    exact F.divide (P.admissible.area i)
+    obtain ⟨F⟩ := hp.faces i
+    exact F.divide (ha.area i)
   exact ⟨fun i => (h i).some⟩
+
+theorem PolygonPartition.divisions {A : Cells} (P : PolygonPartition A) :
+    Nonempty (∀ i, Division (A i)) := P.finite.divisions P.admissible
 
 end FourEqualAreas

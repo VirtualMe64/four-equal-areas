@@ -44,7 +44,21 @@ This theorem allows shared endpoints and has no assumption on the rest of the bo
 
 [BoundarySides.lean](../FourEqualAreas/BoundarySides.lean) proves a component touching this class occupies precisely one side locally. Both sides occupied would put the point in the component's interior, and both sides empty would put it outside the closure. [LineSlice.lean](../FourEqualAreas/LineSlice.lean) rotates coordinates to describe the class as a straight open segment with the correct outward normal.
 
-[EdgeMesh.lean](../FourEqualAreas/EdgeMesh.lean) constructs finite lists of these segments for all components. The lists cover the interior frontiers up to finitely many points. Edge interiors from different lists are either identical or disjoint because they come from the same sign classes. Lean proves that the sum of all listed lengths is bounded by the sum of relative perimeters. [Bridge.lean](../FourEqualAreas/Bridge.lean) supplies these actual lists to the remaining geometric argument, which must build the contact and path data with those lengths.
+[EdgeMesh.lean](../FourEqualAreas/EdgeMesh.lean) constructs finite lists of these segments for all components. The lists cover the interior frontiers up to finitely many points. Edge interiors from different lists are either identical or disjoint because they come from the same sign classes. Lean proves that the sum of all listed lengths is bounded by the sum of relative perimeters.
+
+## Counting each shared edge twice
+
+[Neighbors.lean](../FourEqualAreas/Neighbors.lean) proves that the interior boundary of a component touches at least one other color. Otherwise a neighborhood would lie in the closure of the first color. Regularity would place the boundary point inside that color, which is impossible for a component boundary.
+
+Choose a point on a listed edge outside all finite exceptional sets. The neighboring component must list an edge there, so the two open segments agree. [Incidence.lean](../FourEqualAreas/Incidence.lean) rules out a third component. Reflecting a nearby point of that third open component in the shared point would put its reflection inside both of the first two components. The two descriptions of the edge give the same length because each equals the diameter of the open segment.
+
+[Matching.lean](../FourEqualAreas/Matching.lean) pairs all directed sides with their unique mates. [Weights.lean](../FourEqualAreas/Weights.lean) defines $w(c,d)$ as the total length of sides of component $c$ whose mates belong to component $d$. It proves symmetry, positivity exactly for edge contacts and equality of each row sum with the component's measured interior length.
+
+The unconditional theorem `polygonal.measured_contacts` in [Bridge.lean](../FourEqualAreas/Bridge.lean) combines this construction with the outside estimate below. For every admissible polygonal partition it constructs a component graph satisfying
+
+$$4+\sum_c\sum_d w(c,d)\le\sum_i P(A_i).$$
+
+No condition on corner labels is needed for this step. The geometry argument must still relate the component graph to merged regions and construct the required paths, area estimates and boundary cases.
 
 ## The outside edges
 
@@ -64,8 +78,11 @@ A traversal from the center line to either extreme contributes $\pi r^2/4$. Goin
 
 For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply this theorem to the sum and difference of the coordinates of $P(s)-Q(t)$. [Crossing.lean](../FourEqualAreas/Crossing.lean) proves the paths meet, with no simplicity or differentiability assumption.
 
-[OppositeContacts.lean](../FourEqualAreas/OppositeContacts.lean) assigns each point its set of incident cell labels. A path for a pair of labels may only use points with a nonempty set of incident labels contained in the pair. The hypotheses require path connectivity inside each single label and local paths across positive contacts. Lean deduces that at least one opposite pair has no shared edge. [Separation.lean](../FourEqualAreas/Separation.lean) proves graph disconnection when a label repeats at opposite sites and the two intervening sites avoid that label. This step requires a representation of those four cyclically ordered boundary sites at the corners of a square. Constructing the representation and the contact data for actual polygonal cells remains open.
+[OppositeContacts.lean](../FourEqualAreas/OppositeContacts.lean) assigns each point its set of incident cell labels. A path for a pair of labels may only use points with a nonempty set of incident labels contained in the pair. The hypotheses require path connectivity inside each single label and local paths across positive contacts. Lean deduces that at least one opposite pair has no shared edge. [Separation.lean](../FourEqualAreas/Separation.lean) proves graph disconnection when a label repeats at opposite sites and the two intervening sites avoid that label. This step requires a representation of those four cyclically ordered boundary sites at the corners of a square. Constructing this representation and the paths through the merged regions remains open.
 
 ## Open propositions
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given their verified lists of straight edges. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given the verified contact weights of their components. The theorem `conjecture_of_geometry` takes both propositions as arguments. Each covers substantial work.
+
+- **Approximation** must preserve all four areas exactly, allow arbitrarily little extra cost, and give a single color near each corner.
+- **Geometry** must supply compatible merging and length accounting, the families of paths for single components and cuts, the boundary order and contacts after merging, and the corner paths and projection coverage. The [fields of PathData](../FourEqualAreas/PathData.lean) spell out the obligations.

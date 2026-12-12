@@ -1,4 +1,4 @@
-import FourEqualAreas.EdgeMesh
+import FourEqualAreas.Weights
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
@@ -13,34 +13,45 @@ open scoped ENNReal
 
 namespace FourEqualAreas
 
-/-- Both the component areas and the finite lists of straight boundary
-segments are supplied. Construct the contact and path data for those lengths. -/
-structure Realization {A : Cells} {D : ∀ i, Division (A i)} (M : EdgeMesh D) where
+/-- Every admissible polygonal partition has a finite component graph.
+Its directed contact weights, plus the four exterior sides, are a lower
+bound for the total perimeter. This step does not need clean corners. -/
+theorem polygonal.measured_contacts {A : Cells} (hp : polygonal A) (ha : Admissible A) :
+    ∃ (D : ∀ i, Division (A i)) (M : EdgeMesh D) (P : M.Pairing),
+      4 + ENNReal.ofReal (∑ c, ∑ d, P.weight c d) ≤ total A := by
+  obtain ⟨D⟩ := hp.divisions ha
+  obtain ⟨M⟩ := hp.mesh D
+  obtain ⟨P⟩ := M.pairing ha
+  exact ⟨D,M,P,(add_le_add (le_refl 4) (P.bound hp)).trans (outer_boundary ha)⟩
+
+/-- The components and their symmetric contact weights are supplied.
+Build compatible merging, boundary and path data for these measurements. -/
+structure Realization {A : Cells} {D : ∀ i, Division (A i)} {M : EdgeMesh D}
+    (P : M.Pairing) where
   data : Lower.PathData (fun i => (D i).color)
   budget : data.B = ∑ i, ∑ j, data.components.perim i j
-  lengths : ∀ i j, data.components.perim i j = (M.lists i j).length
+  lengths : ∀ i j, data.components.perim i j = ∑ d, P.weight ⟨i,j⟩ d
 
-/-- Open step 2. Build the contact, merging and path data on a polygonal mesh. -/
+/-- Open step 2. Build the merging and path data starting with measured contacts. -/
 def PolygonalGeometry : Prop :=
-  ∀ A : Cells, PolygonPartition A → ∀ (D : ∀ i, Division (A i)) (M : EdgeMesh D),
-    Nonempty (Realization M)
+  ∀ A : Cells, PolygonPartition A → ∀ (D : ∀ i, Division (A i)) (M : EdgeMesh D) (P : M.Pairing),
+    Nonempty (Realization P)
 
-theorem Realization.relative_bound {A : Cells} {D : ∀ i, Division (A i)}
-    {M : EdgeMesh D} (R : Realization M) (hp : polygonal A) :
-    ENNReal.ofReal (target - 4) ≤ relativeSum A := by
+theorem Realization.contact_bound {A : Cells} {D : ∀ i, Division (A i)}
+    {M : EdgeMesh D} {P : M.Pairing} (R : Realization P) :
+    ENNReal.ofReal (target - 4) ≤ ENNReal.ofReal (∑ c, ∑ d, P.weight c d) := by
   have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
   rw [R.budget] at he
   simp_rw [R.lengths] at he
-  exact (ENNReal.ofReal_le_ofReal he).trans (M.le_relativeSum hp)
+  rw [Fintype.sum_sigma]
+  exact ENNReal.ofReal_le_ofReal he
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by
-  obtain ⟨D⟩ := ha.divisions
-  obtain ⟨M⟩ := ha.finite.mesh D
-  obtain ⟨R⟩ := hg A ha D M
-  have hb := outer_boundary ha.admissible
+  obtain ⟨D,M,P,hb⟩ := ha.finite.measured_contacts ha.admissible
+  obtain ⟨R⟩ := hg A ha D M P
   have hp : 0 ≤ target - 4 := by linarith only [target_bounds.1]
-  have h := add_le_add_right (R.relative_bound ha.finite) (4 : ℝ≥0∞)
+  have h := add_le_add_right R.contact_bound (4 : ℝ≥0∞)
   have he : ENNReal.ofReal (target - 4) + 4 = ENNReal.ofReal target := by
     have hu := ENNReal.ofReal_add hp (show (0:ℝ) ≤ 4 by norm_num)
     simpa using hu.symm

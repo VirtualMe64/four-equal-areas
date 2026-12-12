@@ -24,9 +24,18 @@ open FourEqualAreas
 #print axioms Arrangement.boundary_stratum
 #print axioms polygonal.mesh
 #print axioms EdgeMesh.le_relativeSum
+#print axioms StraightEdge.no_third
+#print axioms Division.other_color
+#print axioms EdgeMesh.pairing
+#print axioms EdgeMesh.Pairing.symm
+#print axioms EdgeMesh.Pairing.positive
+#print axioms EdgeMesh.Pairing.row
+#print axioms EdgeMesh.Pairing.bound
+#print axioms polygonal.measured_contacts
 #print axioms conjecture_of_geometry
 
 -- The geometric inputs are arguments to this theorem.
+#check polygonal.measured_contacts
 #check conjecture_of_geometry
 #print PolygonalDensity
 #print PolygonalGeometry
