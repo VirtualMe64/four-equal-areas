@@ -1,0 +1,193 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.88]{helvet}
+\usepackage[letterpaper,left=65pt,right=65pt,top=65pt,bottom=62pt,headheight=15pt,headsep=15pt,footskip=30pt]{geometry}
+\usepackage{graphicx,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{142D44}
+\definecolor{teal}{HTML}{006E66}
+\definecolor{muted}{HTML}{445F72}
+\definecolor{ruleink}{HTML}{BCD0D8}
+\definecolor{light}{HTML}{EBF6F3}
+\definecolor{coral}{HTML}{B84429}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,pdftitle={Four equal areas in a square. A proposed sharp perimeter bound},pdfauthor={OpenAI ChatGPT}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\microhead}[1]{{\sffamily\bfseries\fontsize{9}{11}\selectfont\textls[65]{#1}}}
+\fancyhead[L]{\textcolor{teal}{\microhead{GEOMETRY \quad / \quad FOUR EQUAL AREAS}}}
+\fancyhead[R]{\textcolor{muted}{\microhead{PROOF DRAFT}}}
+\fancyfoot[L]{{\sffamily\small\color{muted}The least perimeter of a four-part square partition}}
+\fancyfoot[R]{{\sffamily\small\color{teal}\bfseries \thepage\enspace/\enspace5}}
+\renewcommand{\headrule}{{\color{ruleink}\hrule height .6pt width\headwidth}}
+\newcommand{\ttl}[2]{\pdfbookmark[1]{#1}{#2}{\color{ink}\raggedright\bfseries\fontsize{23}{27}\selectfont #1\par}\vspace{5pt}}
+\newcommand{\sub}[1]{\par\addvspace{9pt}{\sffamily\bfseries\color{teal}\fontsize{13}{15}\selectfont #1\par}\nobreak\vspace{-1pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\captionline}[1]{\par{\small\sffamily\color{muted}#1\par}}
+\newcommand{\highlight}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\color{teal}#1}}\par\endgroup\smallskip}
+\newcommand{\inc}[2][1]{\par{\centering\includegraphics[width=#1\linewidth]{#2.pdf}\par}}
+\newcommand{\area}[1]{\lvert #1\rvert}
+\newcommand{\Ls}{L_{\ast}}
+\newcommand{\Ps}{P_{\ast}}
+\newcommand{\dr}{\mathrm{d}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sqr}{\sqrt{\pi}}
+\newcommand{\bref}[2]{\par\begingroup\small\hangindent=21pt\hangafter=1\noindent\makebox[21pt][l]{{\sffamily\bfseries\color{teal}[#1]}}#2\par\endgroup}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .5pt minus .5pt}
+\linespread{1.03}
+\raggedbottom
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\pdfbookmark[1]{The claimed minimum and its construction}{claim}
+{\bfseries\fontsize{27}{31}\selectfont Four equal areas in a square\par}
+\smallskip
+\lead{Proposed theorem.}Partition the unit square $Q$ into four sets of area $1/4$. Allow disconnected sets and measure perimeter in the usual finite-perimeter sense. The minimum sum of the four full perimeters is
+\highlight{\large$\displaystyle \Ps=4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt3-1}{4}}
+  =7.951185769563\ldots$}
+Let $L$ be the total length of the interior interfaces, each counted once. The full sum is $4+2L$, since the outside edges contribute $4$ and each cut serves two regions.
+\smallskip
+\inc[.98]{comparison}
+\sub{The partition attaining the bound}
+Set $\alpha=\pi/12$, $c=1/\sqrt{2}$, $s=\sin\alpha$ and $v=\alpha-cs=\pi/12-(\sqrt3-1)/4$. Form $W$ by intersecting the four unit disks centered at $(\pm c,0)$ and $(0,\pm c)$. In the first quadrant its curved boundary runs from $(1-c,0)$ to $(s,s)$ and then to $(0,1-c)$. Here $\cos\alpha-c=s$. The first arc is $(\cos\theta-c,\sin\theta)$ for $0\leq\theta\leq\alpha$, and the second is its mirror. The area in this quadrant is
+\[
+  \tfrac12\int (x\,\dr y-y\,\dr x)=\int_0^\alpha(1-c\cos\theta)\,\dr\theta=v .
+\]
+Scale that quadrant by $r=1/(2\sqrt v)$ to form $A$ at the lower left. Rotate it by a half-turn about the square's center to make $C$. The tips are $(t,t)$ and $(1-t,1-t)$, where $t=rs=0.461041\ldots$. The pieces fit since $r(1-c)=0.521738\ldots<1$ and their maximum diagonal projections leave a gap of $\sqrt2(1-2t)>0$. Join the tips with the red segment. Both $A$ and $C$ have area $r^2v=1/4$, and reflection across $y=x$ exchanges the remaining two pieces.
+\[
+ \Ls=4r\alpha+\sqrt2(1-2t)=\sqrt2+2\sqrt v=1.975592884781\ldots
+\]
+\lead{Why the diagonal matters.}Extending $A$ toward $C$ can shorten the red segment. The proof bounds each corner's interior boundary length minus its reach along the diagonal. This gives a sharp tradeoff without assuming that the cuts are arcs or that the four regions are connected.
+\smallskip
+\captionline{Cox and Flikkema [1] list this construction as a candidate. This proof draft has not been independently reviewed. It makes no claim of priority or uniqueness.}
+\newpage
+\ttl{The cost of reaching along a diagonal}{corner}
+Let $E$ be a connected polygonal region at the lower-left corner of $Q$, occupying intervals of the bottom and left sides and having no boundary length on the other two sides. Write $p(E)$ for its boundary length inside the open square. Define its diagonal reach by
+\[
+ H(E)=\max_{(x,y)\in\overline E}\frac{x+y}{\sqrt2}.
+\]
+\highlight{\textbf{Corner inequality}\qquad $\displaystyle p(E)-H(E)\ \geq\ 2\sqrt{v\,\area E}.$}
+\sub{Measure the projections}
+Reflect $\overline E$ in the two axes to make a connected union $F$ of four copies. Its full perimeter is $4p(E)$ since the edges on the axes cancel. Its convex hull $K$ has area at least $4\area E$. Put $u_\theta=(\cos\theta,\sin\theta)$ and $h(\theta)=h_K(u_\theta)=\max_{z\in K}z\cdot u_\theta$.
+
+The projection of $F$ onto $u_\theta$ is an interval of length $2h(\theta)$ by connectedness and symmetry. Almost every perpendicular line through this interval crosses the boundary at least twice. Thus $\int_{\partial F}|\tau\cdot u_\theta|\,\dr\ell\geq4h(\theta)$ for unit tangent $\tau$. Integrate over $0\leq\theta\leq 2\pi$. The integral of $|\tau\cdot u_\theta|$ is $4$, so symmetry gives
+\[
+ p(E)\ \geq\ \int_0^{\pi/2}h(\theta)\,\dr\theta .
+\]
+\inc[.77]{normals}
+\captionline{The comparison body $W$ at left has area $4v$. At right, the two green angle intervals $T$ are the normal directions of its two circular arcs in the first quadrant.}
+\sub{Split the directions into two parts}
+Choose $z\in\overline E$ attaining $H(E)$. On $I=[\alpha,\pi/2-\alpha]$, symmetry gives $\int_I u_\theta\,\dr\theta=2\sin(\pi/6)\,u_{\pi/4}=u_{\pi/4}$. Because $z\in K$,
+\[
+ \int_I h(\theta)\,\dr\theta\ \geq\ z\cdot\int_I u_\theta\,\dr\theta= H(E).
+\]
+On $T=[0,\alpha]\cup[\pi/2-\alpha,\pi/2]$, use Minkowski's first inequality in the plane (also derived on page 5). The arcs of $W$ have unit radius, so along each arc the length element is $\dr\theta$ for outward normal $u_\theta$. Its corners have zero length. Therefore
+\[
+ 4\int_T h(\theta)\,\dr\theta
+   =\int_{\partial W} h_K(n)\,\dr\ell
+   \ \geq\ 2\sqrt{\area K\area W}
+   \ \geq\ 8\sqrt{v\,\area E}.
+\]
+Adding the two angle bounds proves the inequality. For a scaled quadrant of $W$, the same tip supports every direction in $I$, and the reflected body is a scaled copy of $W$.
+\newpage
+\ttl{Accounting for disconnected pieces}{pieces}
+It suffices to prove the bound for finite polygonal partitions with exactly equal areas and no interfaces at the corners (page 5). Give each region its own color. Join open faces of the same color across shared edges. Point contacts do not join components. Count outer boundary arcs by color, ignoring isolated points. For any union $S$ of faces, the square isoperimetric inequality [2] gives
+\begin{equation}
+ p(S)\ \geq\ \min\{1,\sqrt{\pi\area S},\sqrt{\pi(1-\area S)}\}. \tag{1}
+\end{equation}
+\sub{Keep one large component of each color}
+Suppose for contradiction that $L<\Ls$, so $2L<3.952$. Every component of area $x$ satisfies $x\leq1/4$ and has $p\geq\sqrt{\pi x}$ by (1). The sum of the component perimeters is $2L$. Each color contributes at least $\sqrt\pi/2$, as $\sum_j\sqrt{x_j}\geq\sqrt{\sum_j x_j}$.
+
+For color $i$, call a largest component its \emph{core}, write $a_i$ for its area and put $d_i=1/4-a_i$. Then $a_i>0.12$. Indeed, if every component of a given color had area at most $0.12$, its sum of square roots would be at least $2\sqrt{0.12}+\sqrt{0.01}$. By concavity this sum is minimized by filling as many components as possible to the cap, then using one remainder. Counting the other colors gives the contradiction
+\[
+ 2L\ \geq\ \sqrt\pi\,\big(2\sqrt{0.12}+\sqrt{0.01}+3/2\big)>4.06 .
+\]
+\sub{Merge the remaining components}
+Group the remaining components by shared edges, ignoring color. Each group has an edge with at least one core since the whole square is connected across edges. Assign the entire group to the core with which it shares the greatest total length. This gives four connected cells $E_i$ with $|E_i|\geq a_i$. Their areas may differ. Write $p_i=p(E_i)$.
+
+Let $q$ be the length between cores and non-cores, and $b$ the length of interfaces between non-cores. The reassignment removes all of $b$ and at least $q/4$. Since $q+2b$ is the sum of the relative perimeters of non-core components, (1) gives
+\[
+ 2L-\sum_i p_i\ \geq\ 2b+q/2\ \geq\ (q+2b)/2
+ \ \geq\ \tfrac{\sqrt\pi}{2}\sum_i\sqrt{d_i}.
+\]
+\highlight{$\displaystyle 2L\geq\sum_i(p_i+g_i),\qquad g_i=\tfrac{\sqrt\pi}{2}\sqrt{1/4-a_i}.$}
+\sub{Three bounds used below}
+For each $i$, the complement of $E_i$ contains three cores, so it has area $>0.36$. Since $a_i\leq1/4$, (1) implies $p_i\geq\sqrt{\pi a_i}$. Define
+\[
+ f_k(a)=\sqrt\pi\big(k\sqrt a+\tfrac12\sqrt{1/4-a}\big).
+\]
+By concavity its minimum on $[0.12,1/4]$ occurs at an endpoint. Substitution gives
+\begin{equation}
+ f_1(a)\geq\tfrac{\sqrt\pi}{2},\qquad f_{\sqrt2}(a)>1.18785,\qquad f_2(a)>1.547 .\tag{2}
+\end{equation}
+In particular, $p_i+g_i\geq\sqrt\pi/2$ and $2p_i+g_i>1.547$ for every cell.
+\smallskip
+\captionline{To check the strict numerical bounds on pages 3 and 4, square positive quantities and use $3.14159<\pi<3.14160$, $1.73205<\sqrt3<1.73206$ and $1.41421<\sqrt2<1.41422$.}
+\newpage
+\ttl{Why the four corners suffice}{topology}
+\sub{Each cell occupies a single arc of the square boundary}
+If $E_i$ has no boundary interval, the planar isoperimetric inequality gives $p_i\geq2\sqrt{\pi a_i}$. With (2), this implies $2L>1.547+3\sqrt\pi/2>3.952$, a contradiction.
+
+Suppose $E_i$ occupies at least two separate boundary arcs. Join points on the arcs by a simple path inside the cell, except at its endpoints. This path cuts the square in two, with some other cell on each side. No chain of the other three cells joined across edges can cross it. Thus their adjacency graph is disconnected and has an isolated vertex $j$. Denote the other two cells by $k,l$. The only neighbor of $E_j$ is $E_i$, so
+\[
+ p_i=p_j+p(E_k\cup E_l).
+\]
+Both $E_k\cup E_l$ and its complement have area at least $0.24$ from their cores. Equations (1) and (2) now give $2L>1.547+\sqrt{0.24\pi}+\sqrt\pi>3.952$.
+
+\sub{Each arc contains one corner}
+A cell whose arc misses every corner touches only one side. Reflecting it across that side and applying the planar isoperimetric inequality gives $p_i\geq\sqrt{2\pi a_i}$, hence $p_i+g_i>1.18785$. Two such cells give $2L>2(1.18785)+\sqrt\pi>3.952$.
+
+With just one such cell, the corner counts are $0,1,1,2$. The two-corner cell occupies one whole side and none of the opposite side. Its internal perimeter is at least $1$, since almost every perpendicular slice from that side must leave the cell. Thus
+\[
+ 2L>1.18785+1+\sqrt\pi>3.9603>3.952 .
+\]
+This leaves exactly one corner per cell.
+\sub{A lower bound for the interface between the other two cells}
+\begin{minipage}[c]{.65\linewidth}
+Label the cells cyclically. At least one opposite pair shares no edge. Otherwise, paths through the two pairs, each crossing its own shared edge, would join alternating boundary points without intersecting. Rotate the square so this nonadjacent pair is $A,C$ at lower left and upper right.
+
+\smallskip
+Measure $H_A,H_C$ from their own corners. For
+$H_A<z<\sqrt2-H_C$, the line $x+y=\sqrt2 z$ misses both cells. Its endpoints lie on the bottom and left sides or on the top and right sides, so one belongs to $B$ and the other to $D$. Except at finitely many levels, the slice crosses a shared edge of $B,D$. Projecting these edges onto the diagonal gives a length bound of $\sqrt2-H_A-H_C$, trivial if the interval is empty.
+\end{minipage}\hfill
+\begin{minipage}[c]{.32\linewidth}
+\inc{slice}
+\captionline{Slices in the shaded band cross the red interface.}
+\end{minipage}
+
+The internal perimeters of $A,C$ count disjoint edges. Apply the corner inequality with $|E_i|\geq a_i$. Since $f_1(a_i)\geq\sqrt\pi/2$, we have $g_i\geq\sqrt\pi(1/2-\sqrt{a_i})$. Using $4\sqrt v<\sqrt\pi$ gives
+\[
+ L\geq \sqrt2+\sum_{i\in\{A,C\}}\left(p_i-H_i+\frac{g_i}{2}\right)
+ \geq \sqrt2+\sum_{i\in\{A,C\}}\left(2\sqrt{v a_i}+\frac{g_i}{2}\right)
+ \geq \sqrt2+2\sqrt v=\Ls .
+\]
+This contradicts $L<\Ls$ and proves the polygonal bound.
+\newpage
+\ttl{Approximation and the area inequality}{appendix}
+\sub{Passing to arbitrary finite-perimeter partitions}
+Use the density theorem of Braides, Conti and Garroni [3] on the open square, with four labels and unit cost per interface. It gives polygonal partitions with areas tending to $1/4$ and interior lengths tending to $L$. One may restrict each to a slightly smaller, generically translated, axis-parallel square and rescale. Its boundary avoids vertices, meets segments transversely and has no corner on an interface. This gives a finite subdivision even for a locally finite approximation. The discarded area is $o(1)$ and the length after rescaling is at most $L+o(1)$.
+
+\lead{Restore the areas exactly.}Let $\delta$ be the largest absolute area error. If $\delta>0$, choose an integer $m$ tending to infinity so slowly that $m^2\delta\to0$. Transfer area from a surplus color to a deficient one, resolving at least one discrepancy at each step. At most three transfers suffice.
+
+For each transfer, some interior square of an $m$-by-$m$ grid contains donor area at least $1/(8m^2)>\delta$ for large $m$. Indeed, the donor has area at least $1/4$, and the boundary row and column strips together have area at most $4/m$. Shrink this grid square about its center until it contains the desired amount of donor color, using continuity of area. Relabel only that color inside the smaller square. Any added length lies on its four sides, so the increase in length is at most $4/m$. The outer boundary is unchanged.
+
+Thus exact, generic polygonal partitions have length at most $L+o(1)$. The result of page 4 implies $L\geq\Ls$. The sum of the full perimeters is $4+2L$ also in this class, since the four interior traces on the square boundary sum to one almost everywhere.
+\sub{A direct verification of the mixed-area step on page 2}
+For $2\pi$-periodic support functions write $B(f,g)=\int_0^{2\pi}(fg-f'g')\,\dr\theta$. Let $h$ and $w$ be those of $K$ and $W$. Then
+\[
+ B(h,h)=2\area K,\qquad B(w,w)=2\area W,\qquad
+ B(h,w)=\int_{\partial W}h_K(n)\,\dr\ell .
+\]
+Indeed, for a polygon $h+h''$ consists of point masses at edge normals with weights the edge lengths. Between normals the supporting vertex is fixed, and at a normal $h'$ jumps by that edge length. For $W$, $w'$ is continuous, and $w+w''$ equals one on arc directions and zero between them. Integration by parts and $\int_{\partial S} x\cdot n\,\dr\ell=2|S|$ give the identities.
+
+Take $\lambda=(\int h)/(\int w)>0$. The function $h-\lambda w$ has mean zero. By the periodic Wirtinger inequality, $B(h-\lambda w,h-\lambda w)\leq0$ (each nonconstant Fourier mode has squared frequency at least one). Expanding and using the arithmetic-geometric mean inequality yields
+\[
+ B(h,w)\ \geq\ |K|/\lambda+\lambda|W|\ \geq\ 2\sqrt{|K|\,|W|}.
+\]
+\sub{References}
+\bref{1}{S. J. Cox and E. Flikkema, \href{https://doi.org/10.37236/317}{The minimal perimeter for $N$ confined deformable bubbles of equal area}, \emph{Electronic Journal of Combinatorics} 17 (2010), R45. See Figure 1 and Table 1.}
+\bref{2}{H. Brezis and A. Bruckstein, \href{https://doi.org/10.5802/crmath.243}{A sharp relative isoperimetric inequality for the square}, \emph{Comptes Rendus Mathématique} 359 (2021), 1191--1199. Theorem 1.}
+\bref{3}{A. Braides, S. Conti and A. Garroni, \href{https://arxiv.org/abs/2105.14530}{Density of polyhedral partitions}, \emph{Calculus of Variations and Partial Differential Equations} 56 (2017). Theorem 2.1 and Corollary 2.4.}
+\end{document}
