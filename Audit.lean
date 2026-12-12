@@ -125,3 +125,11 @@ open FourEqualAreas
 #check Approx.Cover.round
 #print CoverApproximation
 #check conjecture_of_cover
+
+#print axioms Approx.layer_cost
+#print axioms Approx.Envelope.average
+#print axioms Approx.threshold
+#print axioms Approx.Plan.cover
+#print axioms conjecture_of_scalar
+#print Approx.ScalarApproximation
+#check conjecture_of_scalar

@@ -11,3 +11,4 @@ import FourEqualAreas.BoundaryIdentity
 import FourEqualAreas.SmoothSequence
 import FourEqualAreas.VariationLimit
 import FourEqualAreas.CoverReduction
+import FourEqualAreas.ScalarReduction

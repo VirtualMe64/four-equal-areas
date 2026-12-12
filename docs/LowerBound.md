@@ -168,6 +168,11 @@ For four fractional weights $u_i$, take $u_i\prod_{j<i}(1-u_j)$ in the forward o
 
 [OrderLimit.lean](../FourEqualAreas/OrderLimit.lean) applies the estimate to smoothed indicators and passes to the limit. At least one order has relative perimeter sum at most the original sum, even for coincident boundaries. [OrderedCover.lean](../FourEqualAreas/OrderedCover.lean) proves the first eligible label gives a polygonal tiling for either order. If each original set has area at most $1/4+\delta$, each resulting area is between $1/4-3\delta$ and $1/4+\delta$.
 
-## Remaining approximation step
+## Selecting a common threshold
 
-[`conjecture_of_cover`](../FourEqualAreas/CoverReduction.lean) needs four polygonal sets covering the square. Each area may be at most $1/4+\varepsilon$, and their relative perimeter sum must be at most the original sum plus $\varepsilon$. Overlaps are allowed. The formalization still needs to pass from the smooth functions to such polygonal sets.
+[`conjecture_of_cover`](../FourEqualAreas/CoverReduction.lean) needs four polygonal sets covering the square. Each area may be at most $1/4+\varepsilon$, and their relative perimeter sum must be at most the original sum plus $\varepsilon$. Overlaps are allowed.
+[LayerCost.lean](../FourEqualAreas/LayerCost.lean) replaces a hard threshold by a smooth transition. Integrating the gradient norm over all thresholds between zero and one costs at most the original gradient integral. [LayerLimit.lean](../FourEqualAreas/LayerLimit.lean) takes smooth approximations of a fixed score from below, so equality at a level causes no ambiguity. Fatou’s lemma gives a measurable upper bound for the relative perimeter of each strict superlevel set.
+
+[LevelTests.lean](../FourEqualAreas/LevelTests.lean) tests area and interior flux against the superlevel sets. For any fixed threshold strictly between zero and one, the indicators converge almost everywhere to the original colors. [Threshold.lean](../FourEqualAreas/Threshold.lean) applies Fatou’s lemma again. The lower limit of the combined estimates is at least the original sum at each threshold, and the average of these lower limits is at most that sum. They therefore agree almost everywhere.
+
+[ScalarReduction.lean](../FourEqualAreas/ScalarReduction.lean) selects one such threshold between $1/16$ and $1/8$. At least one original smooth weight is at least $1/4$ at every point. For sufficiently small uniform score errors the four superlevel sets cover the square. The area and cost conditions then hold simultaneously for some sufficiently fine approximation. This step assumes [`ScalarApproximation`](../FourEqualAreas/ScorePlan.lean).

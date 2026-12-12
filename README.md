@@ -50,7 +50,7 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [SmoothSequence.lean](FourEqualAreas/SmoothSequence.lean) proves simultaneous smooth approximation of the four indicator functions. The four weights are in $[0,1]$, sum to one throughout the square, and converge almost everywhere and in $L^1$. [VariationLimit.lean](FourEqualAreas/VariationLimit.lean) shows that the integral of each gradient norm converges to the corresponding relative perimeter.
 
-[OrderedCover.lean](FourEqualAreas/OrderedCover.lean) turns a polygonal cover into a partition without increasing the sum of the relative perimeters. [`conjecture_of_cover`](FourEqualAreas/CoverReduction.lean) therefore only needs four possibly overlapping polygonal sets covering the square, with upper bounds on their areas and combined interior cost. Constructing such covers remains open in the formalization.
+[OrderedCover.lean](FourEqualAreas/OrderedCover.lean) turns a polygonal cover into a partition without increasing the sum of the relative perimeters. [`conjecture_of_cover`](FourEqualAreas/CoverReduction.lean) therefore only needs four possibly overlapping polygonal sets covering the square, with upper bounds on their areas and combined interior cost. The [threshold argument](FourEqualAreas/ScalarReduction.lean) reduces construction of these covers to [approximating one smooth scalar function](FourEqualAreas/ScorePlan.lean) by a score with polygonal superlevel sets and controlled gradient cost.
 
 ## Check the Lean development
 
