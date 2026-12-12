@@ -94,3 +94,11 @@ open FourEqualAreas
 #print axioms conjecture_of_approximation
 #print PolygonalApproximation
 #check conjecture_of_approximation
+
+#print axioms Collar.cost_integral
+#print axioms Repair.Tiling.total_le
+#print axioms Admissible.total_eq
+#print axioms conjecture_of_interior_approximation
+#check Admissible.total_eq
+#print InteriorApproximation
+#check conjecture_of_interior_approximation

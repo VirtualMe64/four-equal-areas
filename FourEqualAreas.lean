@@ -7,3 +7,4 @@ import FourEqualAreas.Reduction
 import FourEqualAreas.Bridge
 import FourEqualAreas.AllPolygons
 import FourEqualAreas.Approximation
+import FourEqualAreas.BoundaryIdentity

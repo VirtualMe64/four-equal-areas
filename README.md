@@ -16,11 +16,11 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 ## Progress on the lower bound
 
-[Outside.lean](FourEqualAreas/Outside.lean) proves the following for **every** admissible partition, with no assumptions about polygonality, connectedness or finite perimeter.
+[Outside.lean](FourEqualAreas/Outside.lean) and [BoundaryIdentity.lean](FourEqualAreas/BoundaryIdentity.lean) prove the following identity for **every** admissible partition, with no assumptions about polygonality, connectedness or finite perimeter.
 
-$$4+\sum_i P(A_i;Q^\circ)\le\sum_i P(A_i).$$
+$$4+\sum_i P(A_i;Q^\circ)=\sum_i P(A_i).$$
 
-The proof uses a smooth field in a narrow strip along the four sides, disjoint from the interior test fields. It recovers the outer contribution by letting the strip width approach zero.
+The proof uses a smooth field in a narrow strip along the four sides, disjoint from the interior test fields. It recovers the outer contribution by letting the strip width approach zero. The reverse inequality follows by cutting off arbitrary test fields near the sides and bounding the combined loss by four.
 
 [The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. This replaces the mixed-area argument for that step of the draft.
 
@@ -46,7 +46,7 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) removes the single-color corner hypothesis by preserving all four areas while changing arbitrarily little perimeter.
 
-[`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_approximation`](FourEqualAreas/Approximation.lean) takes one remaining argument, `PolygonalApproximation`. It suffices to find polygonal tilings whose areas approach $1/4$ and whose cost does not exceed the original by more than the tolerance.
+[`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_interior_approximation`](FourEqualAreas/BoundaryIdentity.lean) takes one remaining argument, `InteriorApproximation`. It suffices to find polygonal tilings whose areas approach $1/4$ and whose **interior** perimeter sum does not exceed the original by more than the tolerance.
 
 ## Check the Lean development
 
