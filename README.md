@@ -20,6 +20,8 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 [`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines this estimate with a conditional argument for disconnected components and all boundary cases. It takes a `FiniteData` record as input. [The proof map](docs/LowerBound.md) lists the remaining geometric obligations. No theorem constructs this record from an arbitrary admissible partition.
 
+[PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
+
 ## Check the Lean development
 
 Install [elan](https://github.com/leanprover/elan), then run the following from the project root. Lean and mathlib are pinned to v4.24.0.

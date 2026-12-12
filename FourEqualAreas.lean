@@ -4,3 +4,4 @@ import FourEqualAreas.Area
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Corner
 import FourEqualAreas.Reduction
+import FourEqualAreas.Bridge

@@ -1,0 +1,64 @@
+import FourEqualAreas.Reduction
+import FourEqualAreas.SquareCut
+
+/-! The numerical isoperimetric inputs to the finite reduction can instead
+be supplied by explicit path families. The planar separation and path
+extraction statements remain geometric obligations. -/
+
+noncomputable section
+open Real Finset
+
+namespace FourEqualAreas.Lower
+
+structure PathData where
+  B : ℝ
+  C : Idx → Color
+  D : Contacts
+  N : Network
+  components : ComponentCuts C D B
+  reassignment : (∑ i, N.p i) + 2*D.removed ≤ B
+  area : Idx → ℝ
+  contains : ∀ i, (C i).a ≤ area i
+  full : ∑ i, area i = 1
+  single : ∀ i, CutPaths (area i) (N.p i)
+  pair : ∀ i j, i ≠ j → CutPaths (area i + area j) (N.cut i j)
+  arcs : Idx → ℕ
+  corners : Idx → ℕ
+  count : ∑ i, corners i = 4
+  interior : ∀ i, arcs i = 0 → Nonempty (Corner.Sweep 4 (C i).a (N.p i))
+  crosscut : ∀ i, 2 ≤ arcs i → N.separates i
+  side : ∀ i, arcs i = 1 → corners i = 0 → Nonempty (Corner.Sweep 2 (C i).a (N.p i))
+  spanning : ∀ i, arcs i = 1 → corners i = 2 → Spans (N.p i)
+  opposite : (∀ i, arcs i = 1) → (∀ i, corners i = 1) → Nonempty (Opposite C N)
+
+namespace PathData
+
+def measurements (F : PathData) : FiniteData where
+  B := F.B
+  C := F.C
+  D := F.D
+  N := F.N
+  component_iso := F.components.component_iso
+  minor_iso := F.components.minor_iso
+  reassignment := F.reassignment
+  cells := {
+    area := F.area
+    contains := F.contains
+    full := F.full
+    single := fun i => (F.single i).profile_bound
+    pair := fun i j hn => (F.pair i j hn).profile_bound }
+  boundary := {
+    arcs := F.arcs
+    corners := F.corners
+    count := F.count
+    interior := fun i hi => (F.interior i hi).elim fun S => S.plane (F.C i).a_nonneg
+    crosscut := F.crosscut
+    side := fun i hi hj => (F.side i hi hj).elim fun S => S.half_plane (F.C i).a_nonneg
+    spanning := fun i hi hj => (F.spanning i hi hj).one_le }
+  opposite := F.opposite
+
+theorem lower_bound (F : PathData) : target ≤ 4 + F.B :=
+  finite_lower_bound F.measurements
+
+end PathData
+end FourEqualAreas.Lower

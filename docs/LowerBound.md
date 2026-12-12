@@ -17,3 +17,15 @@ Write $B$ for the sum of all interior perimeters before merging. The goal for th
 The numerical cutoffs differ from the PDF. For example, the formal proof only uses a lower bound of $0.342^2=0.116964$ on core area. This follows from a product inequality for finite sums. The subsequent bounds were checked with that weaker cutoff.
 
 A separate approximation argument is needed for arbitrary finite-perimeter cells, including accurate accounting of the outer boundary. See page 5 of the [proposed proof](Four-Equal-Areas.pdf).
+
+## A path-based alternative
+
+[PathData.lean](../FourEqualAreas/PathData.lean) supplies the estimates in the table from explicit families of paths. Its main result is conditional on obtaining those paths. In the notation of [Sweep.lean](../FourEqualAreas/Sweep.lean), let $y$ denote the second coordinate, $k>0$ a common scale, and $r$ the radius from the construction. Use $G$ from the [corner proof](Corner.md), extended to negative arguments by oddness. On any chain contained in $|ky|\le r$, Lean verifies
+
+$$rk\,\ell \ge |G(ky_{\rm end})-G(ky_{\rm start})|+k^2\left|\int -y\,dx\right|.$$
+
+A traversal from the center line to either extreme contributes $\pi r^2/4$. Going all the way from one extreme to the other contributes twice that. Summing the path inequalities and using the arithmetic-geometric mean inequality gives $p\ge\sqrt{m\pi a}$ when the path family supplies at least $m$ such traversals and its absolute swept areas cover $a$. [Isoperimetric.lean](../FourEqualAreas/Isoperimetric.lean) checks this for general $m$ and specializes to $1,2,4$. [SquareCut.lean](../FourEqualAreas/SquareCut.lean) handles families at several scales and cuts spanning the square.
+
+## Open propositions
+
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements for each polygonal partition with clean corners, including the relationship to De Giorgi perimeter. The theorem conjecture_of_geometry takes both propositions as arguments. Its existence does not establish either proposition.
