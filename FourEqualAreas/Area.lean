@@ -107,53 +107,77 @@ theorem mirror_lower (z : Plane) : mirror z ∈ candidate 0 ↔ z ∈ candidate 
   rw [square_iff, square_iff, mirror_zero, mirror_one, cap_swap]
   tauto
 
+theorem lower_join : candidate 0 = wedge ∪ mirror ⁻¹' wedge := by
+  ext z
+  rw [mem_union, mem_preimage, wedge_iff, wedge_iff, mirror_lower, mirror_zero, mirror_one]
+  exact ⟨fun h => (le_total (z 0) (z 1)).imp (And.intro h) (And.intro h),
+    fun h => h.elim And.left And.left⟩
+
+theorem wedges_null : volume (wedge ∩ mirror ⁻¹' wedge) = 0 := by
+  apply measure_mono_null _ diag_null
+  intro z hz
+  exact le_antisymm ((wedge_iff (mirror z)).mp hz.2).2 ((wedge_iff z).mp hz.1).2
+
 theorem lower_volume : volume (candidate 0) = (1 / 4 : ℝ≥0∞) := by
-  have e : candidate 0 = wedge ∪ mirror ⁻¹' wedge := by
-    ext z
-    rw [mem_union, mem_preimage, wedge_iff, wedge_iff, mirror_lower, mirror_zero, mirror_one]
-    exact ⟨fun h => (le_total (z 0) (z 1)).imp (And.intro h) (And.intro h),
-      fun h => h.elim And.left And.left⟩
-  have hd : volume (wedge ∩ mirror ⁻¹' wedge) = 0 := by
-    apply measure_mono_null _ diag_null
-    intro z hz
-    exact le_antisymm ((wedge_iff (mirror z)).mp hz.2).2 ((wedge_iff z).mp hz.1).2
+  have hd := wedges_null
   have hm := measure_union_add_inter (μ := volume) wedge (mirror.measurable wedge_measurable)
   rw [hd, add_zero, mirror_preserving.measure_preimage wedge_measurable.nullMeasurableSet,
     wedge_volume] at hm
-  rw [e, hm, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
+  rw [lower_join, hm, ← ENNReal.ofReal_add (by norm_num) (by norm_num)]
   norm_num [ENNReal.ofReal_div_of_pos]
 
-theorem upper_volume : volume (candidate 2) = (1 / 4 : ℝ≥0∞) := by
-  let u : Plane := WithLp.toLp 2 (fun _ => 1)
-  have e : candidate 2 = (fun z => u - z) ⁻¹' candidate 0 := by
-    ext z
-    change (z ∈ square ∧ inCap (1-z 0) (1-z 1)) ↔
-      (u-z ∈ square ∧ inCap (1-z 0) (1-z 1))
-    rw [square_iff, square_iff]
-    apply and_congr_left
-    intro _
-    change (z 0 ∈ Icc (0:ℝ) 1 ∧ z 1 ∈ Icc (0:ℝ) 1) ↔
-      (1-z 0 ∈ Icc (0:ℝ) 1 ∧ 1-z 1 ∈ Icc (0:ℝ) 1)
-    simp only [mem_Icc]
-    constructor <;> rintro ⟨⟨h1,h2⟩, h3,h4⟩ <;> constructor <;> constructor <;> linarith
-  have mp : MeasurePreserving (fun z : Plane => u - z) volume volume := by
-    simp only [sub_eq_add_neg]
-    exact (measurePreserving_add_left volume u).comp
-      (LinearIsometryEquiv.neg ℝ (E := Plane)).measurePreserving
-  rw [e, mp.measure_preimage (candidate_measurable 0).nullMeasurableSet, lower_volume]
+def pt (x y : ℝ) : Plane := coords.symm (x,y)
+@[simp] theorem pt_zero (x y : ℝ) : pt x y 0 = x := rfl
+@[simp] theorem pt_one (x y : ℝ) : pt x y 1 = y := rfl
 
-theorem residual_volumes : volume (candidate 3) = volume (candidate 1) := by
+def turn : Plane ≃ᵐ Plane := MeasurableEquiv.subLeft (pt 1 1)
+@[simp] theorem turn_zero (z : Plane) : turn z 0 = 1 - z 0 := rfl
+@[simp] theorem turn_one (z : Plane) : turn z 1 = 1 - z 1 := rfl
+@[simp] theorem turn_twice (z : Plane) : turn (turn z) = z := sub_sub_cancel _ _
+@[simp] theorem mirror_twice (z : Plane) : mirror (mirror z) = z := by
+  ext i
+  fin_cases i <;> rfl
+
+@[simp] theorem turn_pt (x y : ℝ) : turn (pt x y) = pt (1-x) (1-y) := by
+  ext i
+  fin_cases i <;> rfl
+
+theorem turn_preserving : MeasurePreserving turn volume volume := by
+  change MeasurePreserving (fun z => pt 1 1 - z) volume volume
+  simp only [sub_eq_add_neg]
+  exact (measurePreserving_add_left volume _).comp
+    (LinearIsometryEquiv.neg ℝ (E := Plane)).measurePreserving
+
+theorem upper_turn : candidate 2 = turn ⁻¹' candidate 0 := by
+  ext z
+  change (z ∈ square ∧ inCap (1-z 0) (1-z 1)) ↔
+    (turn z ∈ square ∧ inCap (1-z 0) (1-z 1))
+  rw [square_iff, square_iff]
+  apply and_congr_left
+  intro _
+  change (z 0 ∈ Icc (0:ℝ) 1 ∧ z 1 ∈ Icc (0:ℝ) 1) ↔
+    (1-z 0 ∈ Icc (0:ℝ) 1 ∧ 1-z 1 ∈ Icc (0:ℝ) 1)
+  simp only [mem_Icc]
+  constructor <;> rintro ⟨⟨h1,h2⟩, h3,h4⟩ <;> constructor <;> constructor <;> linarith
+
+theorem upper_volume : volume (candidate 2) = (1 / 4 : ℝ≥0∞) := by
+  rw [upper_turn, turn_preserving.measure_preimage (candidate_measurable 0).nullMeasurableSet,
+    lower_volume]
+
+theorem residual_mirror : candidate 3 = (mirror ⁻¹' candidate 1) \ diag := by
   have hs (z : Plane) : mirror z ∈ square ↔ z ∈ square := by
     rw [square_iff, square_iff, mirror_zero, mirror_one, and_comm]
   have hl (z : Plane) : mirror z ∈ lower ↔ z ∈ lower := cap_swap _ _
   have hu (z : Plane) : mirror z ∈ upper ↔ z ∈ upper := cap_swap _ _
-  have e : candidate 3 = (mirror ⁻¹' candidate 1) \ diag := by
-    ext z
-    change (((z ∈ square ∧ z ∉ lower) ∧ z ∉ upper) ∧ ¬ z 1 ≤ z 0) ↔
-      ((((mirror z ∈ square ∧ mirror z ∉ lower) ∧ mirror z ∉ upper) ∧ z 0 ≤ z 1) ∧
-      ¬ z 1 = z 0)
-    rw [hs, hl, hu, not_le, and_assoc, lt_iff_le_and_ne, ne_comm]
-    tauto
+  ext z
+  change (((z ∈ square ∧ z ∉ lower) ∧ z ∉ upper) ∧ ¬ z 1 ≤ z 0) ↔
+    ((((mirror z ∈ square ∧ mirror z ∉ lower) ∧ mirror z ∉ upper) ∧ z 0 ≤ z 1) ∧
+    ¬ z 1 = z 0)
+  rw [hs, hl, hu, not_le, and_assoc, lt_iff_le_and_ne, ne_comm]
+  tauto
+
+theorem residual_volumes : volume (candidate 3) = volume (candidate 1) := by
+  have e := residual_mirror
   rw [e, measure_diff_null diag_null, mirror_preserving.measure_preimage
     (candidate_measurable 1).nullMeasurableSet]
 

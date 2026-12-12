@@ -8,9 +8,11 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 [Read the five-page proof draft](docs/Four-Equal-Areas.pdf) · [Lean problem statement](FourEqualAreas/Problem.lean) · [LaTeX source](docs/four.tex)
 
-**Status**  The PDF presents a proposed proof awaiting independent review. The Lean formalization is partial. The proposition `FourEqualAreas.Conjecture` states that the displayed value is the least attainable perimeter sum. Its proof remains open in this project.
+**Status**  Lean proves the upper bound. The PDF presents a proposed proof of optimality awaiting independent review. The universal lower bound remains open in this formalization.
 
-Lean proves [`candidate_admissible`](FourEqualAreas/Area.lean) unconditionally. The explicit four cells are measurable, contained in the square, disjoint, cover it, and each have Lebesgue area exactly $1/4$. The remaining goals include connecting the arc lengths to De Giorgi perimeter and establishing the universal lower bound.
+- [`candidate_admissible`](FourEqualAreas/Area.lean) proves the four concrete cells are measurable, disjoint, contained in the square, cover it and each have Lebesgue area exactly $1/4$.
+- [`candidate_upper_bound` and `candidate_beats_eight`](FourEqualAreas/UpperBound.lean) prove the sum of their De Giorgi perimeters is at most the displayed value and strictly below $8$.
+- [`conjecture_iff_lower_bound`](FourEqualAreas/UpperBound.lean) reduces the full minimum problem to showing that every admissible partition has sum at least the displayed value. Together with the upper bound this would prove equality for the construction.
 
 ## Check the Lean development
 
@@ -26,6 +28,9 @@ lake build
 - [Candidate.lean](FourEqualAreas/Candidate.lean) defines the four cells by two pairs of disk inequalities and a diagonal cut, and verifies exact coverage and disjointness.
 - [Arc.lean](FourEqualAreas/Arc.lean) identifies the vertical sections of half a cap and integrates their lengths using a sine substitution.
 - [Area.lean](FourEqualAreas/Area.lean) proves the four area equalities by Fubini, symmetry and additivity.
+- [Field.lean](FourEqualAreas/Field.lean) and [Slices.lean](FourEqualAreas/Slices.lean) apply Fubini and the fundamental theorem of calculus to arbitrary admissible test fields.
+- [Sections.lean](FourEqualAreas/Sections.lean) and [Boundary.lean](FourEqualAreas/Boundary.lean) compute the signed boundary integrals for a half-cap and a triangle.
+- [ArcFlux.lean](FourEqualAreas/ArcFlux.lean) bounds the flux through one circular arc and the straight segments. [Assembly.lean](FourEqualAreas/Assembly.lean) cancels artificial cuts, and [UpperBound.lean](FourEqualAreas/UpperBound.lean) takes the supremum over test fields and sums the four estimates.
 
 ## Rebuild the paper
 
