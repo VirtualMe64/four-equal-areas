@@ -152,6 +152,14 @@ The graph argument uses one color near each corner. To obtain this condition, ch
 
 [Transfer.lean](../FourEqualAreas/Transfer.lean) refills that square with the original amounts except for moving the smaller of one surplus and one deficit. This fixes at least one color and changes no already correct area. A single incorrect area is impossible because the sum is one. [ExactAreas.lean](../FourEqualAreas/ExactAreas.lean) therefore proves that at most three refills suffice, for an increase of at most $3Ks$. Choosing the grid scale first gives an area tolerance independent of the partition.
 
+## Smoothing arbitrary partitions
+
+[Inset.lean](../FourEqualAreas/Inset.lean) transports a test field through the map $z\mapsto kz+b$ when the image of the square lies in its interior. Area scales by $k^2$ and differentiation introduces a factor $1/k$. The resulting variation bound for the pulled-back function is the original bound divided by $k$.
+
+[SmoothInside.lean](../FourEqualAreas/SmoothInside.lean) takes $k=1-2d$ and averages over a smooth probability kernel of radius $d$ at $kz+(d,d)$. Every positive sample is in the open square. [SmoothBudget.lean](../FourEqualAreas/SmoothBudget.lean) averages the transported estimates and proves the four smoothed indicators sum to one throughout the closed square.
+
+[SmoothLimit.lean](../FourEqualAreas/SmoothLimit.lean) places the displaced kernel inside the disk of radius $3d$ centered at the original point and bounds its density by 36 divided by the area of that disk. Lebesgue differentiation yields convergence almost everywhere. [SmoothSequence.lean](../FourEqualAreas/SmoothSequence.lean) proves the simultaneous construction for arbitrary finite-cost admissible partitions and gives convergence in $L^1$ by dominated convergence.
+
 ## Remaining approximation step
 
 [`conjecture_of_interior_approximation`](../FourEqualAreas/BoundaryIdentity.lean) takes one input, `InteriorApproximation`. For any admissible finite-cost partition and any positive tolerance, find a polygonal tiling with all four area errors at most that tolerance and sum of relative perimeters at most the original interior sum plus that tolerance. There is no restriction on its corner labels. Lean proves this suffices by applying the two repairs above. Establishing this approximation property remains open in the formalization.

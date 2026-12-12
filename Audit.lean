@@ -102,3 +102,11 @@ open FourEqualAreas
 #check Admissible.total_eq
 #print InteriorApproximation
 #check conjecture_of_interior_approximation
+
+#print axioms Approx.Inset.budget
+#print axioms Collar.smooth_budget
+#print axioms Collar.smooth_unity
+#print axioms Collar.converge
+#print axioms Approx.smooth_sequence
+#print axioms Approx.SmoothSequence.approx
+#check Approx.smooth_sequence

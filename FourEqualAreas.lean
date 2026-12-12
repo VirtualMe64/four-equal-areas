@@ -8,3 +8,4 @@ import FourEqualAreas.Bridge
 import FourEqualAreas.AllPolygons
 import FourEqualAreas.Approximation
 import FourEqualAreas.BoundaryIdentity
+import FourEqualAreas.SmoothSequence
