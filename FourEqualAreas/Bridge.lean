@@ -1,4 +1,5 @@
-import FourEqualAreas.CornerLabels
+import FourEqualAreas.NoCorners
+import FourEqualAreas.OppositeGap
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
@@ -33,16 +34,14 @@ structure Realization {A : Cells} (ha : PolygonPartition A)
   component : ∀ i j, CutPaths ((D i).color.size j) (∑ d, P.weight ⟨i,j⟩ d)
   single : ∀ i, CutPaths (P.area i) (P.network.p i)
   pair : ∀ i j, i ≠ j → CutPaths (P.area i + P.area j) (P.network.cut i j)
-  arcs : Idx → ℕ
-  interior : ∀ i, arcs i = 0 → Nonempty (Corner.Sweep 4 (D i).color.a (P.network.p i))
-  repeated : ∀ i, 2 ≤ arcs i → Nonempty (Alternating P.network i)
-  side : ∀ i, arcs i = 1 → P.count ha i = 0 →
+  side : ∀ i, P.onOneSide i → P.count ha i = 0 →
     Nonempty (Corner.Sweep 2 (D i).color.a (P.network.p i))
-  spanning : ∀ i, arcs i = 1 → P.count ha i = 2 → Spans (P.network.p i)
-  missing : (∀ i, arcs i = 1) → (∀ i, P.count ha i = 1) →
-    ∀ i : Idx, P.network.link (P.label ha i) (P.label ha (i+2)) = 0 →
-    ∃ O : Opposite (fun k => (D k).color) P.network,
-      O.i = P.label ha i ∧ O.j = P.label ha (i+2)
+  first : (∀ i, ¬ P.network.separates i) → (∀ i, P.count ha i = 1) →
+    P.network.link (P.label ha 0) (P.label ha 2) = 0 →
+      Nonempty (P.Caps false (P.label ha 0) (P.label ha 2))
+  second : (∀ i, ¬ P.network.separates i) → (∀ i, P.count ha i = 1) →
+    P.network.link (P.label ha 1) (P.label ha 3) = 0 →
+      Nonempty (P.Caps true (P.label ha 1) (P.label ha 3))
 
 /-- Open step 2. Extract paths and boundary information for the merged partition. -/
 def PolygonalGeometry : Prop :=
@@ -70,14 +69,11 @@ def data : PathData (fun i => (D i).color) where
   full := P.full
   single := R.single
   pair := R.pair
-  arcs := R.arcs
   corners := P.count ha
   count := P.count_total ha
-  interior := R.interior
-  repeated := R.repeated
-  side := R.side
-  spanning := R.spanning
-  placement := fun har hc => ⟨⟨P.placement ha hc,R.missing har hc⟩⟩
+  side := fun i hn hc => R.side i (P.no_corners ha hn hc) hc
+  spanning := fun _ hn hc => P.two_corners ha hn hc
+  opposite := fun hn hc => P.caps_opposite ha hn hc (R.first hn hc) (R.second hn hc)
 
 include R in
 theorem contact_bound :

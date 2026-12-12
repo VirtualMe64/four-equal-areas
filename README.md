@@ -36,7 +36,9 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [`polygonal.measured_contacts`](FourEqualAreas/Bridge.lean) constructs a weighted graph for every admissible polygonal partition and proves the total perimeter is at least four plus the sum of its directed contact weights. This counts each interior edge twice. [MergeCost.lean](FourEqualAreas/MergeCost.lean) proves the exact change in length after assigning every group of smaller components to a core with maximal contact.
 
-[MergedPaths.lean](FourEqualAreas/MergedPaths.lean) proves the four merged regions are path connected. [CornerLabels.lean](FourEqualAreas/CornerLabels.lean) derives their corner counts and rules out simultaneous contacts between both opposite pairs in the one-corner case. The two open inputs are exact-area polygonal approximation and the construction of the cut paths and boundary data described in [the proof map](docs/LowerBound.md).
+[MergedPaths.lean](FourEqualAreas/MergedPaths.lean) proves the four merged regions are path connected. [CornerLabels.lean](FourEqualAreas/CornerLabels.lean) derives their corner counts and rules out simultaneous contacts between both opposite pairs in the one-corner case.
+
+[NoCorners.lean](FourEqualAreas/NoCorners.lean) proves a nonseparating merged cell with no corners touches at most one side. [TwoCorners.lean](FourEqualAreas/TwoCorners.lean) proves one with exactly two corners has interior cost at least one. [OppositeGap.lean](FourEqualAreas/OppositeGap.lean) derives the diagonal gap estimate from corner paths with reach bounds. These arguments require no boundary arc counts.
 
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 

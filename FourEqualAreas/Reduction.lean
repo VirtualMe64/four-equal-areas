@@ -18,8 +18,8 @@ structure CornerPaths (a p : ℝ) where
   length : P.len + Q.len ≤ p
 
 /-- In the one-corner case, choose two cells sharing no edge. Supply the
-two corner paths and the segments of the remaining interface that meet
-the intermediate levels of the diagonal projection. -/
+two corner paths and the bound on the remaining interface. The mesh
+argument derives this bound by projecting actual edges. -/
 structure Opposite (C : Idx → Color) (N : Network) where
   i : Idx
   j : Idx
@@ -27,9 +27,7 @@ structure Opposite (C : Idx → Color) (N : Network) where
   separate : N.link i j = 0
   left : CornerPaths (C i).a (N.p i)
   right : CornerPaths (C j).a (N.p j)
-  segments : Segments
-  projection : segments.crosses (Corner.reach left.P) (√2 - Corner.reach right.P)
-  counted : 2 * segments.length ≤ N.remaining i j
+  gap_bound : 2 * (√2 - Corner.reach right.P - Corner.reach left.P) ≤ N.remaining i j
 
 theorem Small.no_opposite {C : Idx → Color} {N : Network} (h : Small C N)
     (O : Opposite C N) : False := by
@@ -41,9 +39,8 @@ theorem Small.no_opposite {C : Idx → Color} {N : Network} (h : Small C N)
   unfold charge at hb
   rw [sum_add_distrib, N.accounting O.distinct O.separate] at hb
   have hf := sum_except_two (fun i => fee (C i).a) (fun i => fee_nonneg _) O.distinct
-  have hg := O.segments.projection_bound O.projection
   unfold target at hb
-  linarith only [hl, hr, hb, hf, hg, O.counted]
+  linarith only [hl, hr, hb, hf, O.gap_bound]
 
 /-- The measurable and topological claims to establish for a finite
 partition. B measures the doubled length of the original interior cuts. -/
@@ -57,7 +54,7 @@ structure FiniteData where
   reassignment : (∑ i, N.p i) + 2*D.removed ≤ B
   cells : Merged C N
   boundary : BoundaryData C N
-  opposite : (∀ i, boundary.arcs i = 1) → (∀ i, boundary.corners i = 1) →
+  opposite : (∀ i, ¬ N.separates i) → (∀ i, boundary.corners i = 1) →
     Nonempty (Opposite C N)
 
 /-- The analytic estimates, counting and graph cases imply the target for
@@ -69,7 +66,7 @@ theorem finite_lower_bound (F : FiniteData) : target ≤ 4 + F.B := by
   have hs : Small F.C F.N :=
     ⟨hc, F.cells.single_floor hc, fun _ _ hn => F.cells.pair_floor hc hn,
       (charge_le F.C F.D F.N.p F.minor_iso F.reassignment).trans_lt hb⟩
-  obtain ⟨O⟩ := F.opposite (hs.one_arc F.boundary) (hs.one_corner F.boundary)
+  obtain ⟨O⟩ := F.opposite hs.no_separator (hs.one_corner F.boundary)
   exact hs.no_opposite O
 
 end FourEqualAreas.Lower

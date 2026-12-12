@@ -43,6 +43,15 @@ open FourEqualAreas
 #print axioms EdgeMesh.Pairing.contactMap
 #print axioms corner_component
 #print axioms EdgeMesh.Pairing.opposite_absent
+#print axioms EdgeMesh.Pairing.projected_link
+#print axioms EdgeMesh.Pairing.gap_bound
+#print axioms Lower.ContactMap.join_away
+#print axioms axes_cross
+#print axioms EdgeMesh.Pairing.ordered
+#print axioms EdgeMesh.Pairing.caps_opposite
+#print axioms EdgeMesh.Pairing.two_corners
+#print axioms adjacent_cross
+#print axioms EdgeMesh.Pairing.no_corners
 #print axioms Realization.data
 #print axioms conjecture_of_geometry
 
