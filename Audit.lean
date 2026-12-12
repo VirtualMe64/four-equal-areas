@@ -79,3 +79,10 @@ open FourEqualAreas
 #print PolygonalDensity
 #check polygonal_bound
 #print PolygonPartition
+
+#print axioms Repair.Bands.cost
+#print axioms Repair.Bands.polygon
+#print axioms Repair.Bands.area
+#print axioms polygonal.clean
+#print axioms polygonal_lower_bound
+#check polygonal_lower_bound

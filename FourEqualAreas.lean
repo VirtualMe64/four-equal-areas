@@ -5,3 +5,4 @@ import FourEqualAreas.UpperBound
 import FourEqualAreas.Corner
 import FourEqualAreas.Reduction
 import FourEqualAreas.Bridge
+import FourEqualAreas.AllPolygons

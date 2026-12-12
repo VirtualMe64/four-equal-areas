@@ -1,6 +1,6 @@
 # What the lower bound needs
 
-[The polygonal theorem](../FourEqualAreas/Bridge.lean) proves the sharp lower bound for any admissible partition described almost everywhere by a finite arrangement of affine lines, provided that a neighborhood of each corner has one color up to a null set. Lean constructs all inputs to the [numerical reduction](../FourEqualAreas/Reduction.lean). The step from general finite-perimeter partitions to this class remains open.
+[The polygonal theorem](../FourEqualAreas/AllPolygons.lean) proves the sharp lower bound for any admissible partition described almost everywhere by a finite arrangement of affine lines. Lean constructs all inputs to the [numerical reduction](../FourEqualAreas/Reduction.lean). The step from general finite-perimeter partitions to this class remains open.
 
 Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The table describes the inputs to the numerical reduction. The sections below derive several of them from more concrete path and contact data.
 
@@ -135,6 +135,14 @@ $$L-c(p+q)\ge 2\sqrt{vB}.$$
 For an opposite pair with no shared edge, use the two maximal diagonal reaches proved above. At every level strictly between those bounds, [DiagonalSlice.lean](../FourEqualAreas/DiagonalSlice.lean) gives a connected line segment with endpoints on the square boundary. The side restrictions force distinct labels at its ends. [GapContact.lean](../FourEqualAreas/GapContact.lean) finds an interior point incident to both of the remaining labels by connectedness.
 
 [ContactProjection.lean](../FourEqualAreas/ContactProjection.lean) bounds the projected measure by the contact weight, allowing finitely many exceptional points. [GapBound.lean](../FourEqualAreas/GapBound.lean) and [OppositeGap.lean](../FourEqualAreas/OppositeGap.lean) combine the estimates for either diagonal. The contact weights count the resulting length twice.
+
+## Removing the corner condition
+
+The graph argument uses one color near each corner. To obtain this condition, choose a small square of side $s$ at a corner, remove its contents and refill it with parallel strips. Each strip gets the area of the corresponding original color inside the square.
+
+[TileRemoval.lean](../FourEqualAreas/TileRemoval.lean) bounds the cost of cutting out the square by testing against smooth cutoffs. [RectCost.lean](../FourEqualAreas/RectCost.lean) bounds the added perimeter of a strip, even if its width is zero. [Refill.lean](../FourEqualAreas/Refill.lean) proves the total cost increases by at most $Ks$ with a universal $K$, and tracks the four area changes exactly. [RefillLines.lean](../FourEqualAreas/RefillLines.lean) adds the finitely many new boundary lines to the arrangement.
+
+[CleanTile.lean](../FourEqualAreas/CleanTile.lean) shows the first and last positive-width strips cover relative neighborhoods of any square corners in the tile. Corners outside the closed tile retain their previous neighborhoods after shrinking them if necessary. [AllPolygons.lean](../FourEqualAreas/AllPolygons.lean) iterates the operation at the four vertices and sends the perimeter tolerance to zero.
 
 ## Remaining approximation step
 

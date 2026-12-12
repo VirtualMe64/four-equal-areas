@@ -8,7 +8,7 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 
 [Read the five-page proof draft](docs/Four-Equal-Areas.pdf) · [Lean problem statement](FourEqualAreas/Problem.lean) · [LaTeX source](docs/four.tex)
 
-**Status**  Lean proves the upper bound and the matching lower bound for every admissible polygonal partition with a single color near each corner. The general problem still requires an approximation theorem. The PDF presents the proposed argument for that step.
+**Status**  Lean proves the upper bound and the matching lower bound for **every admissible polygonal partition**, including those with cuts ending at corners. The general problem still requires an approximation theorem. The PDF presents the proposed argument for that step.
 
 - [`candidate_admissible`](FourEqualAreas/Area.lean) proves the four concrete cells are measurable, disjoint, contained in the square, cover it and each have Lebesgue area exactly $1/4$.
 - [`candidate_upper_bound` and `candidate_beats_eight`](FourEqualAreas/UpperBound.lean) prove the sum of their De Giorgi perimeters is at most the displayed value and strictly below $8$.
@@ -44,7 +44,7 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [SharpSector.lean](FourEqualAreas/SharpSector.lean) proves the sharp corner estimate directly for a connected patch using angular projections. [MeshCorners.lean](FourEqualAreas/MeshCorners.lean) applies it in both diagonal orientations.
 
-[`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. The general result `conjecture_of_density` takes one remaining argument, `PolygonalDensity`.
+[`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) removes the single-color corner hypothesis by preserving all four areas while changing arbitrarily little perimeter. The general result `conjecture_of_density` takes one remaining argument, `PolygonalDensity`.
 
 ## Check the Lean development
 
