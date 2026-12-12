@@ -1,2 +1,3 @@
 import FourEqualAreas.Problem
 import FourEqualAreas.Constants
+import FourEqualAreas.Area
