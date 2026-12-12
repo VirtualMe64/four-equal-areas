@@ -14,6 +14,12 @@ $$4+2\sqrt{2}+4\sqrt{\frac{\pi}{12}-\frac{\sqrt{3}-1}{4}} = 7.951185769563\ldots
 - [`candidate_upper_bound` and `candidate_beats_eight`](FourEqualAreas/UpperBound.lean) prove the sum of their De Giorgi perimeters is at most the displayed value and strictly below $8$.
 - [`conjecture_iff_lower_bound`](FourEqualAreas/UpperBound.lean) reduces the full minimum problem to showing that every admissible partition has sum at least the displayed value. Together with the upper bound this would prove equality for the construction.
 
+## Progress on the lower bound
+
+[The polygonal corner inequality](docs/Corner.md) has a direct, machine-checked proof in [Corner.lean](FourEqualAreas/Corner.lean). It bounds the length of two arbitrary polygonal paths in terms of their signed shoelace areas and farthest diagonal point. The proof integrates an inequality on each segment and sums. This replaces the mixed-area argument for that step of the draft.
+
+The missing steps include extracting the required paths from a general partition, treating the other possible ways cells can meet, and passing from polygons to finite-perimeter sets.
+
 ## Check the Lean development
 
 Install [elan](https://github.com/leanprover/elan), then run the following from the project root. Lean and mathlib are pinned to v4.24.0.
