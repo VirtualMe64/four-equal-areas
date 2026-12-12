@@ -32,6 +32,18 @@ open FourEqualAreas
 #print axioms EdgeMesh.Pairing.row
 #print axioms EdgeMesh.Pairing.bound
 #print axioms polygonal.measured_contacts
+#print axioms EdgeMesh.Pairing.small_cost
+#print axioms EdgeMesh.Pairing.reassignment
+#print axioms EdgeMesh.Pairing.full
+#print axioms square_contact
+#print axioms EdgeMesh.Pairing.cut_positive
+#print axioms EdgeMesh.Pairing.touches_core
+#print axioms EdgeMesh.Pairing.owner_induction
+#print axioms EdgeMesh.Pairing.connected
+#print axioms EdgeMesh.Pairing.contactMap
+#print axioms corner_component
+#print axioms EdgeMesh.Pairing.opposite_absent
+#print axioms Realization.data
 #print axioms conjecture_of_geometry
 
 -- The geometric inputs are arguments to this theorem.

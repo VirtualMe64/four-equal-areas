@@ -1,4 +1,4 @@
-import FourEqualAreas.Weights
+import FourEqualAreas.CornerLabels
 import FourEqualAreas.PathData
 import FourEqualAreas.UpperBound
 import FourEqualAreas.Outside
@@ -24,27 +24,68 @@ theorem polygonal.measured_contacts {A : Cells} (hp : polygonal A) (ha : Admissi
   obtain ⟨P⟩ := M.pairing ha
   exact ⟨D,M,P,(add_le_add (le_refl 4) (P.bound hp)).trans (outer_boundary ha)⟩
 
-/-- The components and their symmetric contact weights are supplied.
-Build compatible merging, boundary and path data for these measurements. -/
-structure Realization {A : Cells} {D : ∀ i, Division (A i)} {M : EdgeMesh D}
-    (P : M.Pairing) where
-  data : Lower.PathData (fun i => (D i).color)
-  budget : data.B = ∑ i, ∑ j, data.components.perim i j
-  lengths : ∀ i j, data.components.perim i j = ∑ d, P.weight ⟨i,j⟩ d
+open Lower
 
-/-- Open step 2. Build the merging and path data starting with measured contacts. -/
+/-- The remaining path and boundary requirements on the measured mesh.
+All areas, contact lengths, corner labels and the assignment are fixed. -/
+structure Realization {A : Cells} (ha : PolygonPartition A)
+    {D : ∀ i, Division (A i)} {M : EdgeMesh D} (P : M.Pairing) where
+  component : ∀ i j, CutPaths ((D i).color.size j) (∑ d, P.weight ⟨i,j⟩ d)
+  single : ∀ i, CutPaths (P.area i) (P.network.p i)
+  pair : ∀ i j, i ≠ j → CutPaths (P.area i + P.area j) (P.network.cut i j)
+  arcs : Idx → ℕ
+  interior : ∀ i, arcs i = 0 → Nonempty (Corner.Sweep 4 (D i).color.a (P.network.p i))
+  repeated : ∀ i, 2 ≤ arcs i → Nonempty (Alternating P.network i)
+  side : ∀ i, arcs i = 1 → P.count ha i = 0 →
+    Nonempty (Corner.Sweep 2 (D i).color.a (P.network.p i))
+  spanning : ∀ i, arcs i = 1 → P.count ha i = 2 → Spans (P.network.p i)
+  missing : (∀ i, arcs i = 1) → (∀ i, P.count ha i = 1) →
+    ∀ i : Idx, P.network.link (P.label ha i) (P.label ha (i+2)) = 0 →
+    ∃ O : Opposite (fun k => (D k).color) P.network,
+      O.i = P.label ha i ∧ O.j = P.label ha (i+2)
+
+/-- Open step 2. Extract paths and boundary information for the merged partition. -/
 def PolygonalGeometry : Prop :=
-  ∀ A : Cells, PolygonPartition A → ∀ (D : ∀ i, Division (A i)) (M : EdgeMesh D) (P : M.Pairing),
-    Nonempty (Realization P)
+  ∀ (A : Cells) (ha : PolygonPartition A) (D : ∀ i, Division (A i))
+    (M : EdgeMesh D) (P : M.Pairing), Nonempty (Realization ha P)
 
-theorem Realization.contact_bound {A : Cells} {D : ∀ i, Division (A i)}
-    {M : EdgeMesh D} {P : M.Pairing} (R : Realization P) :
+namespace Realization
+
+variable {A : Cells} {ha : PolygonPartition A} {D : ∀ i, Division (A i)}
+  {M : EdgeMesh D} {P : M.Pairing} (R : Realization ha P)
+
+/-- Populate the original numerical reduction using the measured graph. -/
+def data : PathData (fun i => (D i).color) where
+  B := ∑ c, ∑ d, P.weight c d
+  D := P.contacts
+  N := P.network
+  components := {
+    perim := fun i j => ∑ d, P.weight ⟨i,j⟩ d
+    paths := R.component
+    all := by rw [Fintype.sum_sigma (fun c => ∑ d, P.weight c d)]
+    small := P.small_cost.le }
+  reassignment := P.reassignment.le
+  area := P.area
+  contains := P.contains
+  full := P.full
+  single := R.single
+  pair := R.pair
+  arcs := R.arcs
+  corners := P.count ha
+  count := P.count_total ha
+  interior := R.interior
+  repeated := R.repeated
+  side := R.side
+  spanning := R.spanning
+  placement := fun har hc => ⟨⟨P.placement ha hc,R.missing har hc⟩⟩
+
+include R in
+theorem contact_bound :
     ENNReal.ofReal (target - 4) ≤ ENNReal.ofReal (∑ c, ∑ d, P.weight c d) := by
   have he : target - 4 ≤ R.data.B := by linarith only [R.data.lower_bound]
-  rw [R.budget] at he
-  simp_rw [R.lengths] at he
-  rw [Fintype.sum_sigma]
   exact ENNReal.ofReal_le_ofReal he
+
+end Realization
 
 theorem polygonal_bound (hg : PolygonalGeometry) {A : Cells} (ha : PolygonPartition A) :
     ENNReal.ofReal target ≤ total A := by

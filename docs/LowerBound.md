@@ -6,11 +6,11 @@ Write $B$ for the sum of all interior perimeters before merging. The goal for th
 
 | Stage | Geometric input still needed | Verified deduction |
 | --- | --- | --- |
-| [Components](../FourEqualAreas/Components.lean) | Component areas summing to one quarter for each color and square isoperimetric bounds on boundary lengths | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
-| [Merging](../FourEqualAreas/Accounting.lean) | Group contacts, the removed edge length and the boundary estimate for all smaller components | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
-| [Merged areas](../FourEqualAreas/Profile.lean) | Merged areas containing the cores and relative isoperimetric inequalities for single cells and pairs | Single cells and pair cuts satisfy the quantitative lower bounds needed below. |
+| [Components](../FourEqualAreas/Components.lean) | Cut paths establishing the relative isoperimetric bound for each component | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
+| [Merging](../FourEqualAreas/Accounting.lean) | The same component cut paths | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
+| [Merged areas](../FourEqualAreas/Profile.lean) | Cut paths for merged cells and pairs | Single cells and pair cuts satisfy the quantitative lower bounds needed below. |
 | [Graph](../FourEqualAreas/Network.lean) and [boundary](../FourEqualAreas/BoundaryCases.lean) | A cell with several boundary arcs separates the remaining graph. A cell with no arc, an arc missing all corners, or an arc covering two corners has the stated length bound. | The disconnected graph has an isolated vertex. Under a strict improvement each cell must have one boundary arc and one corner. |
-| [Corner paths](Corner.md) | Two cells sharing no edge, with axis-based paths whose length and shoelace area bound the relevant quantities | The sharp lower bound on length minus diagonal reach holds for both pairs of paths. |
+| [Corner paths](Corner.md) | For a nonadjacent opposite pair, axis-based paths whose length and shoelace area bound the relevant quantities | The sharp lower bound on length minus diagonal reach holds for both pairs of paths. |
 | [Gap](../FourEqualAreas/Projection.lean) | Segments of the remaining interface meet every intermediate diagonal level except finitely many. | The segment lengths sum to at least the gap, even with overlapping projections. |
 | [Assembly](../FourEqualAreas/Reduction.lean) | All the preceding data for the same competitor | Combining the bounds contradicts any strict improvement. |
 
@@ -58,7 +58,20 @@ The unconditional theorem `polygonal.measured_contacts` in [Bridge.lean](../Four
 
 $$4+\sum_c\sum_d w(c,d)\le\sum_i P(A_i).$$
 
-No condition on corner labels is needed for this step. The geometry argument must still relate the component graph to merged regions and construct the required paths, area estimates and boundary cases.
+No condition on corner labels is needed for this step.
+## From components to four connected regions
+
+[Grouping.lean](../FourEqualAreas/Grouping.lean) chooses one largest component of each color as a core. Among all remaining components, positive-length contacts generate equivalence classes. Each class goes to a core maximizing its total contact. [MergeCost.lean](../FourEqualAreas/MergeCost.lean) constructs the new network, sums the areas of assigned components, and proves the exact identity
+
+$$B=\sum_i p_i+2b+2\sum_g\max_i w(g,i).$$
+
+Here $b$ counts contacts between non-core components once, $w(g,i)$ is the shared length between group $g$ and core $i$, and $p_i$ is the new interior perimeter measured by edge lengths. This proves the accounting inequality even in the presence of ties.
+
+Why is each group attached by an edge? [SquareSeparation.lean](../FourEqualAreas/SquareSeparation.lean) considers two closed sets covering the open square, each containing an open piece. Choose a vertical line through one piece and a horizontal line through the other, avoiding a prescribed finite set of points. The two lines meet inside the square. Along at least one of them the two sets overlap. [ContactCut.lean](../FourEqualAreas/ContactCut.lean) uses this with the finite exceptional set of the mesh. Every nontrivial cut of the graph has positive weight, so every nonempty group has a positive contact with a core.
+
+[CoreReach.lean](../FourEqualAreas/CoreReach.lean) proves connectivity to the chosen core in the graph. [Carriers.lean](../FourEqualAreas/Carriers.lean) labels each point by the owners of all incident components. A small ball avoids every forbidden label because the union of their closures is closed. This allows short straight paths to incident pieces. [MergedPaths.lean](../FourEqualAreas/MergedPaths.lean) combines these with paths in the original components to construct a contact map.
+
+[CornerLabels.lean](../FourEqualAreas/CornerLabels.lean) shows a clean corner is incident to exactly one component. The four corner counts sum to four. When each count is one, the labels give a permutation and the crossing argument rules out contacts between both opposite pairs.
 
 ## The outside edges
 
@@ -78,11 +91,11 @@ A traversal from the center line to either extreme contributes $\pi r^2/4$. Goin
 
 For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply this theorem to the sum and difference of the coordinates of $P(s)-Q(t)$. [Crossing.lean](../FourEqualAreas/Crossing.lean) proves the paths meet, with no simplicity or differentiability assumption.
 
-[OppositeContacts.lean](../FourEqualAreas/OppositeContacts.lean) assigns each point its set of incident cell labels. A path for a pair of labels may only use points with a nonempty set of incident labels contained in the pair. The hypotheses require path connectivity inside each single label and local paths across positive contacts. Lean deduces that at least one opposite pair has no shared edge. [Separation.lean](../FourEqualAreas/Separation.lean) proves graph disconnection when a label repeats at opposite sites and the two intervening sites avoid that label. This step requires a representation of those four cyclically ordered boundary sites at the corners of a square. Constructing this representation and the paths through the merged regions remains open.
+[OppositeContacts.lean](../FourEqualAreas/OppositeContacts.lean) assigns each point its set of incident cell labels. A path for a pair of labels may only use points with a nonempty set of incident labels contained in the pair. The hypotheses require path connectivity inside each single label and local paths across positive contacts. Lean deduces that at least one opposite pair has no shared edge. [Separation.lean](../FourEqualAreas/Separation.lean) proves graph disconnection when a label repeats at opposite sites and the two intervening sites avoid that label. This step requires a representation of those four cyclically ordered boundary sites at the corners of a square. The paths through the merged regions are proved. Moving arbitrary alternating sites into this corner configuration remains open.
 
 ## Open propositions
 
-[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given the verified contact weights of their components. The theorem `conjecture_of_geometry` takes both propositions as arguments. Each covers substantial work.
+[Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given the measured contacts, merged areas, network and corner labels. The theorem `conjecture_of_geometry` takes both propositions as arguments. Each covers substantial work.
 
 - **Approximation** must preserve all four areas exactly, allow arbitrarily little extra cost, and give a single color near each corner.
-- **Geometry** must supply compatible merging and length accounting, the families of paths for single components and cuts, the boundary order and contacts after merging, and the corner paths and projection coverage. The [fields of PathData](../FourEqualAreas/PathData.lean) spell out the obligations.
+- **Geometry** must supply the families of paths for components and cuts, the boundary arc cases, and the corner paths and projection coverage. The fields of `Realization` in [Bridge.lean](../FourEqualAreas/Bridge.lean) spell out the remaining obligations. Lean constructs the larger `PathData` record from them.

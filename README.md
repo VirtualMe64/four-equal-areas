@@ -34,7 +34,9 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [EdgeMesh.lean](FourEqualAreas/EdgeMesh.lean) constructs the finite edge lists for every polygonal partition. They cover each component's interior boundary up to finitely many points. [Matching.lean](FourEqualAreas/Matching.lean) pairs each side with its unique mate in another color.
 
-[`polygonal.measured_contacts`](FourEqualAreas/Bridge.lean) constructs a weighted graph for every admissible polygonal partition and proves the total perimeter is at least four plus the sum of its directed contact weights. This counts each interior edge twice. The two remaining inputs are polygonal approximation with exact areas and the construction of merging and path data from this graph and its geometry.
+[`polygonal.measured_contacts`](FourEqualAreas/Bridge.lean) constructs a weighted graph for every admissible polygonal partition and proves the total perimeter is at least four plus the sum of its directed contact weights. This counts each interior edge twice. [MergeCost.lean](FourEqualAreas/MergeCost.lean) proves the exact change in length after assigning every group of smaller components to a core with maximal contact.
+
+[MergedPaths.lean](FourEqualAreas/MergedPaths.lean) proves the four merged regions are path connected. [CornerLabels.lean](FourEqualAreas/CornerLabels.lean) derives their corner counts and rules out simultaneous contacts between both opposite pairs in the one-corner case. The two open inputs are exact-area polygonal approximation and the construction of the cut paths and boundary data described in [the proof map](docs/LowerBound.md).
 
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 
