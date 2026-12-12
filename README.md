@@ -26,6 +26,8 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [`Lower.finite_lower_bound`](FourEqualAreas/Reduction.lean) combines this estimate with a conditional argument for disconnected components and all boundary cases. It takes a `FiniteData` record as input. [The proof map](docs/LowerBound.md) lists the remaining geometric obligations. No theorem constructs this record from an arbitrary admissible partition.
 
+[Crossing.lean](FourEqualAreas/Crossing.lean) proves any two continuous paths joining opposite corners must meet. A [grid proof](FourEqualAreas/Miranda.lean) of the two-dimensional intermediate value theorem gives the crossing. [OppositeContacts.lean](FourEqualAreas/OppositeContacts.lean) and [Separation.lean](FourEqualAreas/Separation.lean) apply it to connected regions with specified contacts.
+
 [PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
 
 ## Check the Lean development
@@ -34,8 +36,11 @@ Install [elan](https://github.com/leanprover/elan), then run the following from 
 
 ```sh
 lake exe cache get
-lake build
+lake --wfail build
+lake env lean Audit.lean
 ```
+
+[Audit.lean](Audit.lean) reports the axioms used by the main results. It also prints both geometric propositions required by the conditional theorem. A successful build leaves those propositions open.
 
 - [Problem.lean](FourEqualAreas/Problem.lean) defines admissible partitions, De Giorgi perimeter on the whole plane and the minimization problem. It proves invariance of perimeter under changes on a null set and splits the conjecture into a lower bound and attainment.
 - [Constants.lean](FourEqualAreas/Constants.lean) verifies the arc integral, length formulas, positivity of the central gap and the numerical interval for the target.

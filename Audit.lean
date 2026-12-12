@@ -1,0 +1,23 @@
+import FourEqualAreas
+
+/- Main results and their logical dependencies. Run with lake env lean Audit.lean. -/
+open FourEqualAreas
+
+#print axioms candidate_admissible
+#print axioms candidate_upper_bound
+#print axioms candidate_beats_eight
+#print axioms conjecture_iff_lower_bound
+#print axioms outer_boundary
+#print axioms Corner.corner_inequality
+#print axioms Corner.Sweep.isoperimetric
+#print axioms Grid.miranda
+#print axioms diagonals_cross
+#print axioms Lower.Placement.absent
+#print axioms Lower.Alternating.separates
+#print axioms Lower.PathData.lower_bound
+#print axioms conjecture_of_geometry
+
+-- The geometric inputs are arguments to this theorem.
+#check conjecture_of_geometry
+#print PolygonalDensity
+#print PolygonalGeometry

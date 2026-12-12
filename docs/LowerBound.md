@@ -2,7 +2,7 @@
 
 [The central theorem](../FourEqualAreas/Reduction.lean) proves a numerical conclusion for finite measurements satisfying geometric hypotheses. It does **not** prove that every competing partition supplies those measurements. In particular, the proof accepts inputs about the square isoperimetric inequality and planar topology.
 
-Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The following table separates inputs from deductions.
+Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The table describes the inputs to the numerical reduction. The sections below derive several of them from more concrete path and contact data.
 
 | Stage | Geometric input still needed | Verified deduction |
 | --- | --- | --- |
@@ -29,6 +29,14 @@ A separate approximation argument is needed for arbitrary finite-perimeter cells
 $$rk\,\ell \ge |G(ky_{\rm end})-G(ky_{\rm start})|+k^2\left|\int -y\,dx\right|.$$
 
 A traversal from the center line to either extreme contributes $\pi r^2/4$. Going all the way from one extreme to the other contributes twice that. Summing the path inequalities and using the arithmetic-geometric mean inequality gives $p\ge\sqrt{m\pi a}$ when the path family supplies at least $m$ such traversals and its absolute swept areas cover $a$. [Isoperimetric.lean](../FourEqualAreas/Isoperimetric.lean) checks this for general $m$ and specializes to $1,2,4$. [SquareCut.lean](../FourEqualAreas/SquareCut.lean) handles families at several scales and cuts spanning the square.
+
+## Separating paths
+
+[GridIndex.lean](../FourEqualAreas/GridIndex.lean), [GridLimit.lean](../FourEqualAreas/GridLimit.lean) and [Miranda.lean](../FourEqualAreas/Miranda.lean) prove a two-dimensional intermediate value theorem. On a fine grid give vertices two signs. If the first sign is prescribed on the left and right and the second on the bottom and top, some grid cell must see both signs change. The proof sums oriented edge contributions. All internal edges cancel, and the total on the outside is one. Uniform continuity and compactness then give a common zero.
+
+For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply this theorem to the sum and difference of the coordinates of $P(s)-Q(t)$. [Crossing.lean](../FourEqualAreas/Crossing.lean) proves the paths meet, with no simplicity or differentiability assumption.
+
+[OppositeContacts.lean](../FourEqualAreas/OppositeContacts.lean) assigns each point its set of incident cell labels. A path for a pair of labels may only use points with a nonempty set of incident labels contained in the pair. The hypotheses require path connectivity inside each single label and local paths across positive contacts. Lean deduces that at least one opposite pair has no shared edge. [Separation.lean](../FourEqualAreas/Separation.lean) proves graph disconnection when a label repeats at opposite sites and the two intervening sites avoid that label. This step requires a representation of those four cyclically ordered boundary sites at the corners of a square. Constructing the representation and the contact data for actual polygonal cells remains open.
 
 ## Open propositions
 

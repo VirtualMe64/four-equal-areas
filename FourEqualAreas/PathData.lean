@@ -1,14 +1,29 @@
 import FourEqualAreas.Reduction
 import FourEqualAreas.SquareCut
+import FourEqualAreas.Separation
 
 /-! The numerical isoperimetric inputs to the finite reduction can instead
-be supplied by explicit path families. The planar separation and path
-extraction statements remain geometric obligations. -/
+be supplied by explicit path families. The geometry must supply placements,
+local contacts and path families. Noncrossing is proved from these inputs. -/
 
 noncomputable section
 open Real Finset
 
 namespace FourEqualAreas.Lower
+
+/-- Once cells occupy the four corners in cyclic order, provide the paths
+and projected segments for any opposite pair lacking a common edge. -/
+structure Corners (C : Idx → Color) (N : Network) extends Placement N where
+  missing : ∀ i : Idx, N.link (order i) (order (i+2)) = 0 →
+    ∃ O : Opposite C N, O.i = order i ∧ O.j = order (i+2)
+
+theorem Corners.exists_opposite {C : Idx → Color} {N : Network} (T : Corners C N) :
+    Nonempty (Opposite C N) := by
+  rcases T.toPlacement.absent with h | h
+  · obtain ⟨O,_⟩ := T.missing 0 h
+    exact ⟨O⟩
+  · obtain ⟨O,_⟩ := T.missing 1 h
+    exact ⟨O⟩
 
 structure PathData where
   B : ℝ
@@ -26,10 +41,10 @@ structure PathData where
   corners : Idx → ℕ
   count : ∑ i, corners i = 4
   interior : ∀ i, arcs i = 0 → Nonempty (Corner.Sweep 4 (C i).a (N.p i))
-  crosscut : ∀ i, 2 ≤ arcs i → N.separates i
+  repeated : ∀ i, 2 ≤ arcs i → Nonempty (Alternating N i)
   side : ∀ i, arcs i = 1 → corners i = 0 → Nonempty (Corner.Sweep 2 (C i).a (N.p i))
   spanning : ∀ i, arcs i = 1 → corners i = 2 → Spans (N.p i)
-  opposite : (∀ i, arcs i = 1) → (∀ i, corners i = 1) → Nonempty (Opposite C N)
+  placement : (∀ i, arcs i = 1) → (∀ i, corners i = 1) → Nonempty (Corners C N)
 
 namespace PathData
 
@@ -52,10 +67,10 @@ def measurements (F : PathData) : FiniteData where
     corners := F.corners
     count := F.count
     interior := fun i hi => (F.interior i hi).elim fun S => S.plane (F.C i).a_nonneg
-    crosscut := F.crosscut
+    crosscut := fun i hi => (F.repeated i hi).elim fun T => T.separates
     side := fun i hi hj => (F.side i hi hj).elim fun S => S.half_plane (F.C i).a_nonneg
     spanning := fun i hi hj => (F.spanning i hi hj).one_le }
-  opposite := F.opposite
+  opposite := fun ha hc => (F.placement ha hc).elim fun T => T.exists_opposite
 
 theorem lower_bound (F : PathData) : target ≤ 4 + F.B :=
   finite_lower_bound F.measurements
