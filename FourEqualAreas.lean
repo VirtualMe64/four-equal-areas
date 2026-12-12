@@ -9,3 +9,5 @@ import FourEqualAreas.AllPolygons
 import FourEqualAreas.Approximation
 import FourEqualAreas.BoundaryIdentity
 import FourEqualAreas.SmoothSequence
+import FourEqualAreas.VariationLimit
+import FourEqualAreas.CoverReduction

@@ -110,3 +110,18 @@ open FourEqualAreas
 #print axioms Approx.smooth_sequence
 #print axioms Approx.SmoothSequence.approx
 #check Approx.smooth_sequence
+
+#print axioms Approx.parts
+#print axioms Approx.budget_iff_energy_le
+#print axioms Approx.Recovers.lower
+#print axioms Approx.SmoothSequence.strict
+#check Approx.SmoothSequence.strict
+
+#print axioms Approx.charge_bound
+#print axioms Approx.order_cost
+#print axioms Approx.order_bound
+#print axioms Approx.Cover.round
+#print axioms conjecture_of_cover
+#check Approx.Cover.round
+#print CoverApproximation
+#check conjecture_of_cover

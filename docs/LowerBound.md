@@ -160,6 +160,14 @@ The graph argument uses one color near each corner. To obtain this condition, ch
 
 [SmoothLimit.lean](../FourEqualAreas/SmoothLimit.lean) places the displaced kernel inside the disk of radius $3d$ centered at the original point and bounds its density by 36 divided by the area of that disk. Lebesgue differentiation yields convergence almost everywhere. [SmoothSequence.lean](../FourEqualAreas/SmoothSequence.lean) proves the simultaneous construction for arbitrary finite-cost admissible partitions and gives convergence in $L^1$ by dominated convergence.
 
+[Parts.lean](../FourEqualAreas/Parts.lean) proves integration by parts on the square. [GradientTest.lean](../FourEqualAreas/GradientTest.lean) tests against the negative gradient divided by $\sqrt{|\nabla f|^2+d^2}$ times an interior cutoff. [Energy.lean](../FourEqualAreas/Energy.lean) recovers the integral of the gradient norm, and [VariationLimit.lean](../FourEqualAreas/VariationLimit.lean) proves convergence of the individual costs by testing one field at a time for the reverse bound.
+
+## Resolving overlaps
+
+For four fractional weights $u_i$, take $u_i\prod_{j<i}(1-u_j)$ in the forward order and $u_i\prod_{j>i}(1-u_j)$ in the reverse order. On indicators this assigns the point to its first or last eligible color. [Priorities.lean](../FourEqualAreas/Priorities.lean) applies the product rule and bounds the sum of all eight gradient norms by twice the sum of the original four. [OrderCost.lean](../FourEqualAreas/OrderCost.lean) integrates the estimate.
+
+[OrderLimit.lean](../FourEqualAreas/OrderLimit.lean) applies the estimate to smoothed indicators and passes to the limit. At least one order has relative perimeter sum at most the original sum, even for coincident boundaries. [OrderedCover.lean](../FourEqualAreas/OrderedCover.lean) proves the first eligible label gives a polygonal tiling for either order. If each original set has area at most $1/4+\delta$, each resulting area is between $1/4-3\delta$ and $1/4+\delta$.
+
 ## Remaining approximation step
 
-[`conjecture_of_interior_approximation`](../FourEqualAreas/BoundaryIdentity.lean) takes one input, `InteriorApproximation`. For any admissible finite-cost partition and any positive tolerance, find a polygonal tiling with all four area errors at most that tolerance and sum of relative perimeters at most the original interior sum plus that tolerance. There is no restriction on its corner labels. Lean proves this suffices by applying the two repairs above. Establishing this approximation property remains open in the formalization.
+[`conjecture_of_cover`](../FourEqualAreas/CoverReduction.lean) needs four polygonal sets covering the square. Each area may be at most $1/4+\varepsilon$, and their relative perimeter sum must be at most the original sum plus $\varepsilon$. Overlaps are allowed. The formalization still needs to pass from the smooth functions to such polygonal sets.

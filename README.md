@@ -48,7 +48,9 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_interior_approximation`](FourEqualAreas/BoundaryIdentity.lean) takes one remaining argument, `InteriorApproximation`. It suffices to find polygonal tilings whose areas approach $1/4$ and whose **interior** perimeter sum does not exceed the original by more than the tolerance.
 
-[SmoothSequence.lean](FourEqualAreas/SmoothSequence.lean) proves simultaneous smooth approximation of the four indicator functions. The four weights are in $[0,1]$, sum to one throughout the square, and converge almost everywhere and in $L^1$. Their interior variation bounds approach the original relative perimeters. Obtaining polygonal cells with the required cost still needs proof.
+[SmoothSequence.lean](FourEqualAreas/SmoothSequence.lean) proves simultaneous smooth approximation of the four indicator functions. The four weights are in $[0,1]$, sum to one throughout the square, and converge almost everywhere and in $L^1$. [VariationLimit.lean](FourEqualAreas/VariationLimit.lean) shows that the integral of each gradient norm converges to the corresponding relative perimeter.
+
+[OrderedCover.lean](FourEqualAreas/OrderedCover.lean) turns a polygonal cover into a partition without increasing the sum of the relative perimeters. [`conjecture_of_cover`](FourEqualAreas/CoverReduction.lean) therefore only needs four possibly overlapping polygonal sets covering the square, with upper bounds on their areas and combined interior cost. Constructing such covers remains open in the formalization.
 
 ## Check the Lean development
 
