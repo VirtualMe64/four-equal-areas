@@ -1,3 +1,4 @@
+import FourEqualAreas.SupportIntegral
 import FourEqualAreas.Problem
 import FourEqualAreas.Constants
 import FourEqualAreas.Area

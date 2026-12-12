@@ -61,6 +61,10 @@ open FourEqualAreas
 #print axioms EdgeMesh.Pairing.single_profile
 #print axioms EdgeMesh.Pairing.pair_profile
 #print axioms EdgeMesh.Pairing.no_corner_cost
+#print axioms Frame.Sector.support
+#print axioms angular_integral
+#print axioms EdgeMesh.Pairing.envelope_integral
+#print axioms EdgeMesh.Pairing.support_le
 #print axioms Realization.data
 #print axioms conjecture_of_geometry
 
