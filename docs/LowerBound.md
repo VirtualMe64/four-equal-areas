@@ -144,6 +144,12 @@ The graph argument uses one color near each corner. To obtain this condition, ch
 
 [CleanTile.lean](../FourEqualAreas/CleanTile.lean) shows the first and last positive-width strips cover relative neighborhoods of any square corners in the tile. Corners outside the closed tile retain their previous neighborhoods after shrinking them if necessary. [AllPolygons.lean](../FourEqualAreas/AllPolygons.lean) iterates the operation at the four vertices and sends the perimeter tolerance to zero.
 
+## Restoring the four areas
+
+[DonorTile.lean](../FourEqualAreas/DonorTile.lean) finds a square of side $s=1/n$ in the grid where a surplus color occupies more than a quarter of the tile. If every area error is at most $s^2/4$, the tile has enough of that color for the transfer. This works even for boundary tiles.
+
+[Transfer.lean](../FourEqualAreas/Transfer.lean) refills that square with the original amounts except for moving the smaller of one surplus and one deficit. This fixes at least one color and changes no already correct area. A single incorrect area is impossible because the sum is one. [ExactAreas.lean](../FourEqualAreas/ExactAreas.lean) therefore proves that at most three refills suffice, for an increase of at most $3Ks$. Choosing the grid scale first gives an area tolerance independent of the partition.
+
 ## Remaining approximation step
 
-[`conjecture_of_density`](../FourEqualAreas/Bridge.lean) takes one explicit input, [`PolygonalDensity`](../FourEqualAreas/Polygons.lean). For every admissible finite-cost partition and every positive tolerance it asks for a polygonal partition with the same four areas, a single color near each corner, and at most that tolerance of additional whole-plane perimeter. Lean has yet to establish this approximation property.
+[`conjecture_of_approximation`](../FourEqualAreas/Approximation.lean) takes one input, `PolygonalApproximation`. For any admissible finite-cost partition and any positive tolerance, find a polygonal tiling with all four area errors at most that tolerance and total perimeter at most the original plus that tolerance. There is no restriction on its corner labels. Lean proves this suffices by applying the two repairs above. Establishing this approximation property remains open in the formalization.

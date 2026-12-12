@@ -86,3 +86,11 @@ open FourEqualAreas
 #print axioms polygonal.clean
 #print axioms polygonal_lower_bound
 #check polygonal_lower_bound
+
+#print axioms Repair.Grid.donor
+#print axioms Repair.Tiling.progress
+#print axioms Repair.exact_areas
+#print axioms density_iff_approximation
+#print axioms conjecture_of_approximation
+#print PolygonalApproximation
+#check conjecture_of_approximation

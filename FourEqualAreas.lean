@@ -6,3 +6,4 @@ import FourEqualAreas.Corner
 import FourEqualAreas.Reduction
 import FourEqualAreas.Bridge
 import FourEqualAreas.AllPolygons
+import FourEqualAreas.Approximation

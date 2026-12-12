@@ -26,7 +26,7 @@ structure PolygonPartition (A : Cells) : Prop where
   finite : polygonal A
   corners : cleanCorners A
 
-/-- Open step 1. Density with exact areas and control of the whole-plane cost. -/
+/-- Intermediate formulation. Density with exact areas and control of the whole-plane cost. -/
 def PolygonalDensity : Prop :=
   ∀ A : Cells, Admissible A → total A ≠ ∞ → ∀ ε : ℝ, 0 < ε →
     ∃ P : Cells, PolygonPartition P ∧ total P ≤ ENNReal.ofReal ((total A).toReal + ε)

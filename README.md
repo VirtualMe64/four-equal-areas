@@ -44,7 +44,9 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [SharpSector.lean](FourEqualAreas/SharpSector.lean) proves the sharp corner estimate directly for a connected patch using angular projections. [MeshCorners.lean](FourEqualAreas/MeshCorners.lean) applies it in both diagonal orientations.
 
-[`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) removes the single-color corner hypothesis by preserving all four areas while changing arbitrarily little perimeter. The general result `conjecture_of_density` takes one remaining argument, `PolygonalDensity`.
+[`polygonal_bound`](FourEqualAreas/Bridge.lean) proves the lower bound for every [`PolygonPartition`](FourEqualAreas/Polygons.lean), with no further hypotheses. [`polygonal_lower_bound`](FourEqualAreas/AllPolygons.lean) removes the single-color corner hypothesis by preserving all four areas while changing arbitrarily little perimeter.
+
+[`exact_areas`](FourEqualAreas/ExactAreas.lean) corrects sufficiently small area errors at arbitrarily small cost. [`conjecture_of_approximation`](FourEqualAreas/Approximation.lean) takes one remaining argument, `PolygonalApproximation`. It suffices to find polygonal tilings whose areas approach $1/4$ and whose cost does not exceed the original by more than the tolerance.
 
 ## Check the Lean development
 
