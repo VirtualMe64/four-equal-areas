@@ -40,7 +40,9 @@ The proof uses a smooth field in a narrow strip along the four sides, disjoint f
 
 [NoCorners.lean](FourEqualAreas/NoCorners.lean) proves a nonseparating merged cell with no corners touches at most one side. [TwoCorners.lean](FourEqualAreas/TwoCorners.lean) proves one with exactly two corners has interior cost at least one. [OppositeGap.lean](FourEqualAreas/OppositeGap.lean) derives the diagonal gap estimate from corner paths with reach bounds. These arguments require no boundary arc counts.
 
-[PathData.lean](FourEqualAreas/PathData.lean) derives the isoperimetric estimates from families of polygonal paths. [Bridge.lean](FourEqualAreas/Bridge.lean) states the remaining approximation and geometric inputs and proves they would imply the conjecture.
+[ShortCut.lean](FourEqualAreas/ShortCut.lean) proves the square isoperimetric bound $p\ge\min\{1,\sqrt{\pi a},\sqrt{\pi(1-a)}\}$ for any selection of components in the measured mesh. [AppliedCuts.lean](FourEqualAreas/AppliedCuts.lean) also proves $p\ge\sqrt{2\pi a}$ for a merged cell meeting at most one side. The proof uses weighted projections of the actual cut edges.
+
+[Bridge.lean](FourEqualAreas/Bridge.lean) reduces the remaining work to exact-area polygonal approximation and sharp corner paths for the two diagonal orientations.
 
 ## Check the Lean development
 

@@ -59,7 +59,7 @@ theorem CutPaths.profile_bound {x p : ℝ} (h : CutPaths x p) : profile x ≤ p 
 /-- The component perimeters are relative to the open square. -/
 structure ComponentCuts (C : Idx → Color) (D : Contacts) (B : ℝ) where
   perim : ∀ i, Fin (C i).n → ℝ
-  paths : ∀ i j, CutPaths ((C i).size j) (perim i j)
+  bounds : ∀ i j, profile ((C i).size j) ≤ perim i j
   all : (∑ i, ∑ j, perim i j) ≤ B
   small : (∑ i, ∑ j ∈ univ.erase (C i).core, perim i j) ≤ D.q + 2*D.b
 
@@ -70,7 +70,7 @@ variable {C : Idx → Color} {D : Contacts} {B : ℝ}
 theorem piece (T : ComponentCuts C D B) (i : Idx) (j : Fin (C i).n) :
     √π * √((C i).size j) ≤ T.perim i j :=
   (profile_le ((C i).nonneg j) (((C i).largest j).trans (C i).a_le)).trans
-    (T.paths i j).profile_bound
+    (T.bounds i j)
 
 theorem component_iso (T : ComponentCuts C D B) : √π * (∑ i, (C i).weight) ≤ B := by
   refine le_trans ?_ T.all

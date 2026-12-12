@@ -2,9 +2,9 @@ import FourEqualAreas.Reduction
 import FourEqualAreas.SquareCut
 import FourEqualAreas.Separation
 
-/-! The numerical isoperimetric inputs to the finite reduction can instead
-be supplied by explicit path families. The mesh now supplies the contact map,
-corner labels and gap estimate. The chain witnesses remain geometric inputs. -/
+/-! Collect the cut and boundary estimates for the numerical reduction.
+The mesh supplies them using projections and weighted edge inequalities,
+given the sharp corner witnesses in the one-corner case. -/
 
 noncomputable section
 open Real Finset
@@ -20,11 +20,11 @@ structure PathData (C : Idx → Color) where
   area : Idx → ℝ
   contains : ∀ i, (C i).a ≤ area i
   full : ∑ i, area i = 1
-  single : ∀ i, CutPaths (area i) (N.p i)
-  pair : ∀ i j, i ≠ j → CutPaths (area i + area j) (N.cut i j)
+  single : ∀ i, profile (area i) ≤ N.p i
+  pair : ∀ i j, i ≠ j → profile (area i + area j) ≤ N.cut i j
   corners : Idx → ℕ
   count : ∑ i, corners i = 4
-  side : ∀ i, ¬ N.separates i → corners i = 0 → Nonempty (Corner.Sweep 2 (C i).a (N.p i))
+  side : ∀ i, ¬ N.separates i → corners i = 0 → √(2 * π * (C i).a) ≤ N.p i
   spanning : ∀ i, ¬ N.separates i → corners i = 2 → 1 ≤ N.p i
   opposite : (∀ i, ¬ N.separates i) → (∀ i, corners i = 1) →
     Nonempty (Opposite C N)
@@ -45,12 +45,12 @@ def measurements (F : PathData C) : FiniteData where
     area := F.area
     contains := F.contains
     full := F.full
-    single := fun i => (F.single i).profile_bound
-    pair := fun i j hn => (F.pair i j hn).profile_bound }
+    single := F.single
+    pair := F.pair }
   boundary := {
     corners := F.corners
     count := F.count
-    side := fun i hi hj => (F.side i hi hj).elim fun S => S.half_plane (C i).a_nonneg
+    side := F.side
     spanning := F.spanning }
   opposite := F.opposite
 

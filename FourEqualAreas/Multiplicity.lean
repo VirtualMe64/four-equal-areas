@@ -1,5 +1,4 @@
-import FourEqualAreas.SquareCut
-import FourEqualAreas.NoCorners
+import FourEqualAreas.EdgeShadow
 
 /-! Integrate a finite covering with multiplicity. Exceptional levels
 may be discarded, including levels through any of the mesh vertices. -/

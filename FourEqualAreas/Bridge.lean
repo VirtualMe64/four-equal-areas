@@ -1,3 +1,4 @@
+import FourEqualAreas.AppliedCuts
 import FourEqualAreas.NoCorners
 import FourEqualAreas.OppositeGap
 import FourEqualAreas.PathData
@@ -27,15 +28,10 @@ theorem polygonal.measured_contacts {A : Cells} (hp : polygonal A) (ha : Admissi
 
 open Lower
 
-/-- The remaining path and boundary requirements on the measured mesh.
+/-- The remaining sharp corner paths on the measured mesh.
 All areas, contact lengths, corner labels and the assignment are fixed. -/
 structure Realization {A : Cells} (ha : PolygonPartition A)
     {D : ∀ i, Division (A i)} {M : EdgeMesh D} (P : M.Pairing) where
-  component : ∀ i j, CutPaths ((D i).color.size j) (∑ d, P.weight ⟨i,j⟩ d)
-  single : ∀ i, CutPaths (P.area i) (P.network.p i)
-  pair : ∀ i j, i ≠ j → CutPaths (P.area i + P.area j) (P.network.cut i j)
-  side : ∀ i, P.onOneSide i → P.count ha i = 0 →
-    Nonempty (Corner.Sweep 2 (D i).color.a (P.network.p i))
   first : (∀ i, ¬ P.network.separates i) → (∀ i, P.count ha i = 1) →
     P.network.link (P.label ha 0) (P.label ha 2) = 0 →
       Nonempty (P.Caps false (P.label ha 0) (P.label ha 2))
@@ -43,7 +39,7 @@ structure Realization {A : Cells} (ha : PolygonPartition A)
     P.network.link (P.label ha 1) (P.label ha 3) = 0 →
       Nonempty (P.Caps true (P.label ha 1) (P.label ha 3))
 
-/-- Open step 2. Extract paths and boundary information for the merged partition. -/
+/-- Open step 2. Construct the two pairs of corner chains when required. -/
 def PolygonalGeometry : Prop :=
   ∀ (A : Cells) (ha : PolygonPartition A) (D : ∀ i, Division (A i))
     (M : EdgeMesh D) (P : M.Pairing), Nonempty (Realization ha P)
@@ -60,18 +56,18 @@ def data : PathData (fun i => (D i).color) where
   N := P.network
   components := {
     perim := fun i j => ∑ d, P.weight ⟨i,j⟩ d
-    paths := R.component
+    bounds := P.component_profile ha.admissible
     all := by rw [Fintype.sum_sigma (fun c => ∑ d, P.weight c d)]
     small := P.small_cost.le }
   reassignment := P.reassignment.le
   area := P.area
   contains := P.contains
   full := P.full
-  single := R.single
-  pair := R.pair
+  single := P.single_profile ha.admissible
+  pair := P.pair_profile ha.admissible
   corners := P.count ha
   count := P.count_total ha
-  side := fun i hn hc => R.side i (P.no_corners ha hn hc) hc
+  side := fun _ hn hc => P.no_corner_cost ha hn hc
   spanning := fun _ hn hc => P.two_corners ha hn hc
   opposite := fun hn hc => P.caps_opposite ha hn hc (R.first hn hc) (R.second hn hc)
 

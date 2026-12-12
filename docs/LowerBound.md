@@ -1,15 +1,15 @@
 # What the lower bound needs
 
-[The central theorem](../FourEqualAreas/Reduction.lean) proves a numerical conclusion for finite measurements satisfying geometric hypotheses. It does **not** prove that every competing partition supplies those measurements. In particular, the proof accepts estimates derived from polygonal path families.
+[The central theorem](../FourEqualAreas/Reduction.lean) proves a numerical conclusion for finite measurements satisfying geometric hypotheses. It does **not** prove that every competing partition supplies those measurements. For polygonal partitions the square and half-plane isoperimetric bounds are now proved from the measured mesh. The sharp corner step still requires path witnesses.
 
 Write $B$ for the sum of all interior perimeters before merging. The goal for these data is $4+B\ge P_*$. The table describes the inputs to the numerical reduction. The sections below derive several of them from more concrete path and contact data.
 
 | Stage | Geometric input still needed | Verified deduction |
 | --- | --- | --- |
-| [Components](../FourEqualAreas/Components.lean) | Cut paths establishing the relative isoperimetric bound for each component | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
-| [Merging](../FourEqualAreas/Accounting.lean) | The same component cut paths | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
-| [Merged areas](../FourEqualAreas/Profile.lean) | Cut paths for merged cells and pairs | Single cells and pair cuts satisfy the quantitative lower bounds needed below. |
-| [Graph](../FourEqualAreas/Network.lean) and [boundary](../FourEqualAreas/BoundaryCases.lean) | A half-plane sweep for a cornerless cell meeting at most one side | A strict improvement would have no separating label and exactly one corner per merged cell. |
+| [Components](../FourEqualAreas/Components.lean) | None beyond the measured polygonal mesh and the preceding estimates | Under a strict improvement, every largest component has square root of area greater than $0.342$. |
+| [Merging](../FourEqualAreas/Accounting.lean) | None beyond the measured polygonal mesh and the preceding estimates | Choosing a core with maximal contact saves enough to compensate for the lost areas. |
+| [Merged areas](../FourEqualAreas/Profile.lean) | None beyond the measured polygonal mesh and the preceding estimates | Single cells and pair cuts satisfy the quantitative lower bounds needed below. |
+| [Graph](../FourEqualAreas/Network.lean) and [boundary](../FourEqualAreas/BoundaryCases.lean) | None beyond the measured polygonal mesh and the preceding estimates | A strict improvement would have no separating label and exactly one corner per merged cell. |
 | [Corner paths](Corner.md) | For a nonadjacent opposite pair, axis-based paths whose length and shoelace area bound the relevant quantities | The sharp lower bound on length minus diagonal reach holds for both pairs of paths. |
 | [Gap](../FourEqualAreas/GapBound.lean) | The corner paths reach at least as far along the diagonal as their respective cells. | The interface between the other two cells projects across the gap. Its measured length bounds the gap. |
 | [Assembly](../FourEqualAreas/Reduction.lean) | All the preceding data for the same competitor | Combining the bounds contradicts any strict improvement. |
@@ -77,13 +77,23 @@ Why is each group attached by an edge? [SquareSeparation.lean](../FourEqualAreas
 
 [Outside.lean](../FourEqualAreas/Outside.lean) proves that the four exterior sides contribute at least four in addition to the relative perimeters, without a trace theorem. Choose any four compactly supported test fields in the open square. Their combined supports have positive distance from the boundary. [OuterFlux.lean](../FourEqualAreas/OuterFlux.lean) constructs a field of norm at most one supported away from those fields with flux at least $4-16d$ through the square for arbitrarily small $d>0$. Adding it to each of the four interior fields preserves the norm restriction. The outside-field terms sum to the integral over the square because the cells form a partition almost everywhere. Letting $d$ shrink and taking the four suprema gives the claimed inequality, even for infinite perimeters.
 
-## A path-based alternative
+## Square and half-plane isoperimetry
 
-[PathData.lean](../FourEqualAreas/PathData.lean) supplies the estimates in the table from explicit families of paths. Its main result is conditional on obtaining those paths. In the notation of [Sweep.lean](../FourEqualAreas/Sweep.lean), let $y$ denote the second coordinate, $k>0$ a common scale, and $r$ the radius from the construction. Use $G$ from the [corner proof](Corner.md), extended to negative arguments by oddness. On any chain contained in $|ky|\le r$, Lean verifies
+For **any** selection of components of a measured partition, let $a$ be their total area and $p$ the sum of the edge lengths from the selection to its complement. [ShortCut.lean](../FourEqualAreas/ShortCut.lean) proves
 
-$$rk\,\ell \ge |G(ky_{\rm end})-G(ky_{\rm start})|+k^2\left|\int -y\,dx\right|.$$
+$$p\ge\min\{1,\sqrt{\pi a},\sqrt{\pi(1-a)}\}.$$
 
-A traversal from the center line to either extreme contributes $\pi r^2/4$. Going all the way from one extreme to the other contributes twice that. Summing the path inequalities and using the arithmetic-geometric mean inequality gives $p\ge\sqrt{m\pi a}$ when the path family supplies at least $m$ such traversals and its absolute swept areas cover $a$. [Isoperimetric.lean](../FourEqualAreas/Isoperimetric.lean) checks this for general $m$ and specializes to $1,2,4$. [SquareCut.lean](../FourEqualAreas/SquareCut.lean) handles families at several scales and cuts spanning the square.
+If $p<1$, its edges cannot project over a full unit interval. We can choose a row and a column missing the cut, avoiding the finitely many exceptional levels of [PatchSet.lean](../FourEqualAreas/PatchSet.lean). They meet, so the same side of the cut avoids both. Every connected piece of that side misses at least one horizontal and one vertical wall. [SplitPatch.lean](../FourEqualAreas/SplitPatch.lean) proves that costs and areas add across disconnected pieces.
+
+For a connected piece, choose the vertical direction toward a missing wall. Take the opposite vertical extreme of the piece as baseline. [RimExit.lean](../FourEqualAreas/RimExit.lean) finds a measured exit on the ray from an interior point toward the missing wall, apart from finitely many exceptional levels. Hence the vertical shadows of the cut edges cover the piece up to a null set. [Trapezoid.lean](../FourEqualAreas/Trapezoid.lean) bounds the area of each shadow by integrating its vertical sections.
+
+Let $y$ be distance from the baseline, $r$ the candidate radius, and choose $k>0$ so the largest $ky$ equals $r$. With $G$ from the [corner proof](Corner.md), [EdgeShadow.lean](../FourEqualAreas/EdgeShadow.lean) bounds each edge of length $L$ and trapezoid area $A$ by
+
+$$|G(ky_2)-G(ky_1)|+k^2 A\le rkL.$$
+
+At almost every intermediate height there is at least one lateral exit. When both lateral walls are missed, [RimCover.lean](../FourEqualAreas/RimCover.lean) gives two distinct exits. [Multiplicity.lean](../FourEqualAreas/Multiplicity.lean) integrates this coverage in the weighted height coordinate. For $m$ exits, [ShadowBound.lean](../FourEqualAreas/ShadowBound.lean) obtains $m\pi r^2/4+k^2a\le rkp$, hence $p\ge\sqrt{m\pi a}$. This proof needs no traversal of the boundary loops.
+
+[AppliedCuts.lean](../FourEqualAreas/AppliedCuts.lean) applies these results to single components, merged cells and pairs. For a merged region meeting at most one wall, choose the axes so it misses both lateral walls. This gives the stronger $\sqrt{2\pi a}$ estimate even for disconnected pieces.
 
 ## Separating paths
 
@@ -95,7 +105,7 @@ For two paths $P(s)$ and $Q(t)$ joining the two pairs of opposite corners, apply
 
 The reduction uses this fact directly, without counting boundary arcs. In a putative strict improvement the cut estimates imply that deleting any label leaves the graph connected. Consider the number of corners owned by a label.
 
-- **Zero.** [Across.lean](../FourEqualAreas/Across.lean) rules out contact with opposite sides. For adjacent sides, [AdjacentCross.lean](../FourEqualAreas/AdjacentCross.lean) embeds the square in one quarter of a larger square and extends both paths to opposite corners there. Crossing gives a contradiction. Thus [NoCorners.lean](../FourEqualAreas/NoCorners.lean) restricts all boundary contacts to at most one side. The half-plane sweep is still required.
+- **Zero.** [Across.lean](../FourEqualAreas/Across.lean) rules out contact with opposite sides. For adjacent sides, [AdjacentCross.lean](../FourEqualAreas/AdjacentCross.lean) embeds the square in one quarter of a larger square and extends both paths to opposite corners there. Crossing gives a contradiction. Thus [NoCorners.lean](../FourEqualAreas/NoCorners.lean) restricts all boundary contacts to at most one side. The two-exit estimate below then gives the half-plane bound.
 - **Two.** [SliceExit.lean](../FourEqualAreas/SliceExit.lean) and [TwoCorners.lean](../FourEqualAreas/TwoCorners.lean) show the internal interfaces project across a full unit interval. This proves the required cost of at least one.
 - **One each.** [Across.lean](../FourEqualAreas/Across.lean) shows that only the labels of the two endpoints may occur on a side.
 
@@ -110,4 +120,4 @@ For an opposite pair with no shared edge, suppose the two corner paths bound the
 [Bridge.lean](../FourEqualAreas/Bridge.lean) formalizes two sufficient inputs for the full statement. PolygonalDensity asks for exact-area polygonal approximations with controlled total cost. PolygonalGeometry asks for a realization of the finite measurements and paths for the connected components of a polygonal partition with clean corners, given the measured contacts, merged areas, network and corner labels. The theorem `conjecture_of_geometry` takes both propositions as arguments. Each covers substantial work.
 
 - **Approximation** must preserve all four areas exactly, allow arbitrarily little extra cost, and give a single color near each corner.
-- **Geometry** must supply cut paths for each component, each merged cell and each pair of merged cells. It also needs a half-plane sweep for a cornerless cell meeting at most one side, and corner paths with area, cost and reach bounds for each opposite pair without a shared edge when every cell owns one corner and no label separates the graph. The fields of `Realization` in [Bridge.lean](../FourEqualAreas/Bridge.lean) specify those obligations. Lean constructs the larger `PathData` record from them.
+- **Geometry** still needs corner paths with area, length and reach bounds for opposite cells without a shared edge when every cell owns one corner and no label separates the graph. The two fields of `Realization` in [Bridge.lean](../FourEqualAreas/Bridge.lean) correspond to the two diagonals. All component, single-cell, pair and cornerless estimates are now derived from the mesh.

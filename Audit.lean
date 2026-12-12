@@ -52,6 +52,15 @@ open FourEqualAreas
 #print axioms EdgeMesh.Pairing.two_corners
 #print axioms adjacent_cross
 #print axioms EdgeMesh.Pairing.no_corners
+#print axioms shade_le
+#print axioms shadow_bound
+#print axioms EdgeMesh.Pairing.rim_area
+#print axioms EdgeMesh.Pairing.patch_iso
+#print axioms EdgeMesh.Pairing.square_profile
+#print axioms EdgeMesh.Pairing.component_profile
+#print axioms EdgeMesh.Pairing.single_profile
+#print axioms EdgeMesh.Pairing.pair_profile
+#print axioms EdgeMesh.Pairing.no_corner_cost
 #print axioms Realization.data
 #print axioms conjecture_of_geometry
 
